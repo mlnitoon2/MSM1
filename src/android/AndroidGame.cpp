@@ -290,6 +290,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_bigbluebubble_msm1_MSMActivity_native
     }
 }
 
-extern "C" JNIEXPORT jboolean JNICALL Java_com_bigbluebubble_msm1_MSMActivity_nativeAmbianceOff(JNIEnv*,jclass){
-    return !runtime||!runtime->authenticated()||runtime->world().ambianceOff();
+extern "C" JNIEXPORT jboolean JNICALL
+Java_com_bigbluebubble_msm1_MSMActivity_nativeAmbianceOff(JNIEnv*, jclass) {
+    return !runtime || !runtime->authenticated() || runtime->world().ambianceOff();
 }

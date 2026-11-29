@@ -42,11 +42,13 @@ int main(int argc, char** argv) {
     if (centered.first < 319 || centered.first > 321)
         throw std::runtime_error("Options entrance did not center original frame");
     game.renderIsland();
-    auto mute=game.world().menuButtonCenter("MuteAmbianceBox");
-    if(game.world().ambianceOff())throw std::runtime_error("Unexpected initial ambience state");
-    game.world().touch(0,mute.first,mute.second);
-    game.world().touch(2,mute.first,mute.second);
-    if(!game.world().ambianceOff())throw std::runtime_error("Original ambience checkbox not routed");
+    auto mute = game.world().menuButtonCenter("MuteAmbianceBox");
+    if (game.world().ambianceOff())
+        throw std::runtime_error("Unexpected initial ambience state");
+    game.world().touch(0, mute.first, mute.second);
+    game.world().touch(2, mute.first, mute.second);
+    if (!game.world().ambianceOff())
+        throw std::runtime_error("Original ambience checkbox not routed");
     game.world().back();
     game.world().touch(0, 520, 286);
     game.world().touch(2, 520, 286);

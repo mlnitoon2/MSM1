@@ -31,7 +31,11 @@ namespace game {
         }
 
         std::string takeNotice();
-        bool ambianceOff()const{return ambianceOff_;}
+
+        bool ambianceOff() const {
+            return ambianceOff_;
+        }
+
         void back();
 
         const std::string& activeMenu() const {
@@ -156,7 +160,7 @@ namespace game {
                       std::unique_ptr<sys::script::LuaScript2>& interpreter);
         void closePopup();
         void queueSound(const std::string& path);
-        bool ambianceOff_=false;
+        bool ambianceOff_ = false;
         void submitContext(sys::gfx::GfxManager& manager);
         int contextHit(float x, float y) const;
     };

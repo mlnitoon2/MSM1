@@ -251,14 +251,15 @@ public final class MSMActivity extends Activity {
     }
 
     private void playCue(String cue) {
-        boolean sfx=cue.matches("sfx:[A-Za-z0-9_-]+\\.wav");
-        if (!foreground || voices.size() >= 24 || (!sfx&&!cue.matches("[A-Za-z0-9_-]+")))
+        boolean sfx = cue.matches("sfx:[A-Za-z0-9_-]+\\.wav");
+        if (!foreground || voices.size() >= 24 || (!sfx && !cue.matches("[A-Za-z0-9_-]+")))
             return;
         android.media.MediaPlayer voice = new android.media.MediaPlayer();
         voices.add(voice);
         try {
-            voice.setDataSource(
-                new File(originalRoot, sfx?"data/audio/sfx/"+cue.substring(4):"data/audio/music/" + cue + ".ogg").getAbsolutePath());
+            voice.setDataSource(new File(originalRoot,
+                sfx ? "data/audio/sfx/" + cue.substring(4) : "data/audio/music/" + cue + ".ogg")
+                                    .getAbsolutePath());
             voice.setOnPreparedListener(p -> {
                 if (foreground && voices.contains(p))
                     p.start();
@@ -279,21 +280,39 @@ public final class MSMActivity extends Activity {
             player.release();
     }
 
-    private void updateAmbience(){
-        if(nativeAmbianceOff()){stopAmbience();return;}
-        if(ambience!=null)return;
-        android.media.MediaPlayer player=new android.media.MediaPlayer();
-        ambience=player;
-        try{
-            player.setDataSource(new File(originalRoot,"data/audio/sfx/world_01_ambience.mp3").getAbsolutePath());
+    private void updateAmbience() {
+        if (nativeAmbianceOff()) {
+            stopAmbience();
+            return;
+        }
+        if (ambience != null)
+            return;
+        android.media.MediaPlayer player = new android.media.MediaPlayer();
+        ambience = player;
+        try {
+            player.setDataSource(
+                new File(originalRoot, "data/audio/sfx/world_01_ambience.mp3").getAbsolutePath());
             player.setLooping(true);
-            player.setOnPreparedListener(p->{if(ambience==p&&foreground)p.start();});
-            player.setOnErrorListener((p,w,e)->{if(ambience==p)stopAmbience();return true;});
+            player.setOnPreparedListener(p -> {
+                if (ambience == p && foreground)
+                    p.start();
+            });
+            player.setOnErrorListener((p, w, e) -> {
+                if (ambience == p)
+                    stopAmbience();
+                return true;
+            });
             player.prepareAsync();
-        }catch(Exception e){stopAmbience();}
+        } catch (Exception e) {
+            stopAmbience();
+        }
     }
-    private void stopAmbience(){
-        if(ambience!=null){ambience.release();ambience=null;}
+
+    private void stopAmbience() {
+        if (ambience != null) {
+            ambience.release();
+            ambience = null;
+        }
     }
 
     private void stopVoices() {

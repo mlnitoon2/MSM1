@@ -132,15 +132,17 @@ namespace game {
         menu.setLayerOrder("FrontPopUps", 4);
         menu.load(xml);
         menu.resize(640, 320);
-        interpreter=std::make_unique<sys::script::LuaScript2>(menu);
-        auto& lua=*interpreter;
+        interpreter = std::make_unique<sys::script::LuaScript2>(menu);
+        auto& lua = *interpreter;
         // Keep numeric layout evaluation on the same portable path used by
         // the last validated build. Event scripts retain their real Lua VM.
-        menu.playSoundFx=[this](const std::string& path){queueSound(path);};
-        menu.navigate=[this](const std::string& action,const std::string& target){
-            if(action=="popPopUp"||action=="popMenu")pendingMenu_="close";
-            else if(action=="pushPopUp"||action=="showPopUp"||action=="loadMenu"||action=="pushMenu")
-                pendingMenu_=target;
+        menu.playSoundFx = [this](const std::string& path) { queueSound(path); };
+        menu.navigate = [this](const std::string& action, const std::string& target) {
+            if (action == "popPopUp" || action == "popMenu")
+                pendingMenu_ = "close";
+            else if (action == "pushPopUp" || action == "showPopUp" || action == "loadMenu" ||
+                     action == "pushMenu")
+                pendingMenu_ = target;
         };
         lua.setLocalization(&strings_);
         using Property = sys::menu_redux::Property;
@@ -155,14 +157,18 @@ namespace game {
                              [this](const auto&) -> Property { return double(level_); });
         lua.bindGameFunction("msmPlayerXP",
                              [this](const auto&) -> Property { return double(xp_ % 100); });
-        lua.bindGameFunction("msmLocalizedText",[this](const auto& args)->Property{
-            if(args.empty())return std::string();
-            if(auto key=std::get_if<std::string>(&args[0]))return strings_.getText(*key);
+        lua.bindGameFunction("msmLocalizedText", [this](const auto& args) -> Property {
+            if (args.empty())
+                return std::string();
+            if (auto key = std::get_if<std::string>(&args[0]))
+                return strings_.getText(*key);
             return std::string();
         });
-        lua.bindGameFunction("msmAmbianceOff",[this](const auto&)->Property{return ambianceOff_;});
-        lua.bindGameFunction("msmToggleAmbiance",[this](const auto&)->Property{
-            ambianceOff_=!ambianceOff_;return ambianceOff_;
+        lua.bindGameFunction("msmAmbianceOff",
+                             [this](const auto&) -> Property { return ambianceOff_; });
+        lua.bindGameFunction("msmToggleAmbiance", [this](const auto&) -> Property {
+            ambianceOff_ = !ambianceOff_;
+            return ambianceOff_;
         });
         lua.run(R"lua(
             game.hudScale=lua_sys.msmHudScale
@@ -190,16 +196,17 @@ namespace game {
             auto& n = m.node(id);
             auto owner = m.node(m.owner(id)).name;
             if (event == "onTouchUp") {
-                if(name=="options"&&owner=="MuteAmbianceBox"){
+                if (name == "options" && owner == "MuteAmbianceBox") {
                     // The original checkbox is a positive check for audible ambience.
-                    ambianceOff_=!ambianceOff_;
-                    if(auto overlay=m.find(m.owner(id),"overlay"))
-                        m.node(overlay).set("visible",ambianceOff_?0.0:1.0);
+                    ambianceOff_ = !ambianceOff_;
+                    if (auto overlay = m.find(m.owner(id), "overlay"))
+                        m.node(overlay).set("visible", ambianceOff_ ? 0.0 : 1.0);
                     queueSound("audio/sfx/menu_click_small.wav");
                     return true;
                 }
-                if(name=="options"&&owner=="FadedBG"){
-                    pendingMenu_="close";return true;
+                if (name == "options" && owner == "FadedBG") {
+                    pendingMenu_ = "close";
+                    return true;
                 }
                 if (name == "store") {
                     for (auto p = m.owner(id); p; p = m.node(p).parent)
@@ -280,9 +287,10 @@ namespace game {
                 // Original stored helpers and lifecycle callbacks that don't
                 // require missing gameplay objects. Keep unsupported SWIG
                 // callbacks consumed until their host bindings are recovered.
-                if(event=="playSFX"||event=="playSfx"||event=="hide"||
-                   (event=="onPostInit"&&(owner=="PlaceButton"||owner=="SellButton"||
-                    owner=="YesButton"||owner=="NoButton")))return false;
+                if (event == "playSFX" || event == "playSfx" || event == "hide" ||
+                    (event == "onPostInit" && (owner == "PlaceButton" || owner == "SellButton" ||
+                                               owner == "YesButton" || owner == "NoButton")))
+                    return false;
                 return true;
             }
             // The portable literal adapter does not evaluate nested game expressions.
@@ -392,10 +400,10 @@ namespace game {
             return true;
         };
         menu.initialize();
-        if(name=="options"){
-            if(auto checkbox=menu.find(menu.root(),"MuteAmbianceBox"))
-                if(auto overlay=menu.find(checkbox,"overlay"))
-                    menu.node(overlay).set("visible",ambianceOff_?0.0:1.0);
+        if (name == "options") {
+            if (auto checkbox = menu.find(menu.root(), "MuteAmbianceBox"))
+                if (auto overlay = menu.find(checkbox, "overlay"))
+                    menu.node(overlay).set("visible", ambianceOff_ ? 0.0 : 1.0);
         }
         if (name == "store") {
             populateMarket(menu);
@@ -462,11 +470,12 @@ namespace game {
         menu.reuseUnchangedLayout = true;
         // Preserve the old numeric/pointer evaluator behavior after init,
         // but keep the interpreter and event/coroutine hooks alive.
-        menu.expression={};menu.pointerExpression={};
+        menu.expression = {};
+        menu.pointerExpression = {};
     }
 
     void WorldRuntime::initHud() {
-        initMenu(hud_, "hud",hudLua_);
+        initMenu(hud_, "hud", hudLua_);
     }
 
     void WorldRuntime::openMenu(const std::string& name) {
@@ -484,11 +493,11 @@ namespace game {
             return;
         auto menu = std::make_unique<sys::menu_redux::MenuRuntime>(root_);
         std::unique_ptr<sys::script::LuaScript2> lua;
-        initMenu(*menu, name,lua);
+        initMenu(*menu, name, lua);
         closePopup();
         popupName_ = name;
         popup_ = std::move(menu);
-        popupLua_=std::move(lua);
+        popupLua_ = std::move(lua);
         queueSound("audio/sfx/menu_slide.wav");
         // Original options/friends/goals/confirmation XML begins offscreen.
         // Reconstruct TickTransition's dt*3 time and reciprocal slide curve.
@@ -519,19 +528,24 @@ namespace game {
         popup_->solve();
     }
 
-    void WorldRuntime::closePopup(){
+    void WorldRuntime::closePopup() {
         popupLua_.reset();
         popup_.reset();
         popupName_.clear();
     }
 
-    void WorldRuntime::queueSound(const std::string& path){
-        const std::string prefix="audio/sfx/";
-        if(path.rfind(prefix,0)!=0||path.size()<=prefix.size()||audio_.size()>=64)return;
-        auto name=path.substr(prefix.size());
-        if(name.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.-")!=std::string::npos||
-           std::filesystem::path(name).extension()!=".wav")return;
-        if(std::filesystem::is_regular_file(root_/path))audio_.push_back("sfx:"+name);
+    void WorldRuntime::queueSound(const std::string& path) {
+        const std::string prefix = "audio/sfx/";
+        if (path.rfind(prefix, 0) != 0 || path.size() <= prefix.size() || audio_.size() >= 64)
+            return;
+        auto name = path.substr(prefix.size());
+        if (name.find_first_not_of(
+                "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.-") !=
+                std::string::npos ||
+            std::filesystem::path(name).extension() != ".wav")
+            return;
+        if (std::filesystem::is_regular_file(root_ / path))
+            audio_.push_back("sfx:" + name);
     }
 
     void WorldRuntime::back() {
@@ -740,21 +754,28 @@ namespace game {
         std::vector<const Monster*> sorted;
         for (const auto& p : monsters_)
             sorted.push_back(&p.second);
-        auto footY=[this](const Monster* m){return touching_&&moving_==m->id&&dragged_?previewY_:float(m->y);};
-        std::stable_sort(sorted.begin(), sorted.end(), [&](auto a, auto b) { return footY(a)<footY(b); });
+        auto footY = [this](const Monster* m) {
+            return touching_ && moving_ == m->id && dragged_ ? previewY_ : float(m->y);
+        };
+        std::stable_sort(sorted.begin(), sorted.end(),
+                         [&](auto a, auto b) { return footY(a) < footY(b); });
         manager.setLayerOffset(16);
-        bool nurseryDrawn=false;
+        bool nurseryDrawn = false;
         for (auto m : sorted) {
             const bool preview = touching_ && moving_ == m->id && dragged_;
             const float x = preview ? previewX_ : float(m->x);
             const float y = preview ? previewY_ : float(m->y);
-            if(!nurseryDrawn&&y>=nurseryPos_.second){submitNursery(manager,camera,scale);nurseryDrawn=true;}
+            if (!nurseryDrawn && y >= nurseryPos_.second) {
+                submitNursery(manager, camera, scale);
+                nurseryDrawn = true;
+            }
             auto matrix = camera * Matrix::translation(x, y) * Matrix::scale(scale, scale);
             matrix =
                 matrix * Matrix::translation(-m->animation->width() / 2, -m->animation->height());
             renderer_.submit(manager, *m->animation, matrix);
         }
-        if(!nurseryDrawn)submitNursery(manager,camera,scale);
+        if (!nurseryDrawn)
+            submitNursery(manager, camera, scale);
         manager.setLayerOffset(128);
         for (const auto& n : hud_.nodes())
             if (n.parent == hud_.root() && n.name != "ViewButton")
