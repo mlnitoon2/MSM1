@@ -29,14 +29,18 @@ int main(int argc, char** argv) {
     if (game.world().tileCount() != 950 || game.world().contextCount() != 4)
         throw std::runtime_error("Original grid/context inventory mismatch");
     auto point = game.world().firstPlacement();
-    game.world().touch(0,472,286);
-    game.world().touch(2,472,286);
-    if(game.world().activeMenu()!="options")throw std::runtime_error("Original options button not routed");
-    auto offscreen=game.world().menuButtonCenter("Frame");
-    if(offscreen.first>=0)throw std::runtime_error("Options did not start offscreen");
-    for(int i=0;i<24;++i)game.tick(1.f/60);
-    auto centered=game.world().menuButtonCenter("Frame");
-    if(centered.first<319||centered.first>321)throw std::runtime_error("Options entrance did not center original frame");
+    game.world().touch(0, 472, 286);
+    game.world().touch(2, 472, 286);
+    if (game.world().activeMenu() != "options")
+        throw std::runtime_error("Original options button not routed");
+    auto offscreen = game.world().menuButtonCenter("Frame");
+    if (offscreen.first >= 0)
+        throw std::runtime_error("Options did not start offscreen");
+    for (int i = 0; i < 24; ++i)
+        game.tick(1.f / 60);
+    auto centered = game.world().menuButtonCenter("Frame");
+    if (centered.first < 319 || centered.first > 321)
+        throw std::runtime_error("Options entrance did not center original frame");
     game.renderIsland();
     game.world().back();
     game.world().touch(0, 520, 286);

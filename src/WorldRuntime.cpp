@@ -229,13 +229,13 @@ namespace game {
             if (event == "onTouchDown" || event == "onTouchRelease" || event == "onTouchCancel") {
                 const bool down = event == "onTouchDown";
                 auto parent = m.owner(id);
-                auto up = m.find(parent,"UpSprite"), pressed=m.find(parent,"DownSprite");
+                auto up = m.find(parent, "UpSprite"), pressed = m.find(parent, "DownSprite");
                 if (up && pressed && !m.node(pressed).text("spriteName").empty()) {
-                    m.node(up).set("visible",down?0.0:1.0);
-                    m.node(pressed).set("visible",down?1.0:0.0);
+                    m.node(up).set("visible", down ? 0.0 : 1.0);
+                    m.node(pressed).set("visible", down ? 1.0 : 0.0);
                 } else if (up) {
-                    for (auto key : {"red","green","blue"})
-                        m.node(up).set(key,down?.5:1.0);
+                    for (auto key : {"red", "green", "blue"})
+                        m.node(up).set(key, down ? .5 : 1.0);
                 }
                 return true;
             }
@@ -333,8 +333,11 @@ namespace game {
             }
             // Root background uses the shipped texture at screen dimensions.
             if (n.type == "spriteComponent" && n.name == "Sprite" && owner == "FadedBG") {
-                n.set("width",640.0);n.set("height",320.0);
-                n.set("size",1.0);n.set("scaleX",1.0);n.set("scaleY",1.0);
+                n.set("width", 640.0);
+                n.set("height", 320.0);
+                n.set("size", 1.0);
+                n.set("scaleX", 1.0);
+                n.set("scaleY", 1.0);
             }
             if (n.type == "spriteComponent" && n.name == "Sprite" && owner == "bg") {
                 n.set("width", 640.0);
@@ -434,23 +437,30 @@ namespace game {
         popup_ = std::move(menu);
         // Original options/friends/goals/confirmation XML begins offscreen.
         // Reconstruct TickTransition's dt*3 time and reciprocal slide curve.
-        popupTransition_ = (name=="options"||name=="friends"||name=="goals"||name=="popup_confirmation")?0.f:1.f;
+        popupTransition_ = (name == "options" || name == "friends" || name == "goals" ||
+                            name == "popup_confirmation")
+                               ? 0.f
+                               : 1.f;
         updatePopupTransition(0);
     }
 
     void WorldRuntime::updatePopupTransition(float dt) {
-        if(!popup_)return;
-        const bool slides=popupName_=="options"||popupName_=="friends"||
-            popupName_=="goals"||popupName_=="popup_confirmation";
-        if(!slides)return;
-        popupTransition_=std::clamp(popupTransition_+dt*3.f,0.f,1.f);
-        const float x=popupTransition_>0?std::max(-640.f,320.f-320.f/popupTransition_):-640.f;
-        const char* frameName=(popupName_=="options"||popupName_=="friends")?"Frame":"bg";
-        if(auto frame=popup_->find(popup_->root(),frameName))
-            popup_->node(frame).set("xOffset",double(x));
-        if(auto fade=popup_->find(popup_->root(),"FadedBG"))
-            if(auto sprite=popup_->find(fade,"Sprite"))
-                popup_->node(sprite).set("alpha",double(popupTransition_*.5f));
+        if (!popup_)
+            return;
+        const bool slides = popupName_ == "options" || popupName_ == "friends" ||
+                            popupName_ == "goals" || popupName_ == "popup_confirmation";
+        if (!slides)
+            return;
+        popupTransition_ = std::clamp(popupTransition_ + dt * 3.f, 0.f, 1.f);
+        const float x =
+            popupTransition_ > 0 ? std::max(-640.f, 320.f - 320.f / popupTransition_) : -640.f;
+        const char* frameName =
+            (popupName_ == "options" || popupName_ == "friends") ? "Frame" : "bg";
+        if (auto frame = popup_->find(popup_->root(), frameName))
+            popup_->node(frame).set("xOffset", double(x));
+        if (auto fade = popup_->find(popup_->root(), "FadedBG"))
+            if (auto sprite = popup_->find(fade, "Sprite"))
+                popup_->node(sprite).set("alpha", double(popupTransition_ * .5f));
         popup_->solve();
     }
 
@@ -735,7 +745,8 @@ namespace game {
         if (!std::isfinite(x) || !std::isfinite(y))
             return;
         if (popup_) {
-            if (popupTransition_ < 1.f) return;
+            if (popupTransition_ < 1.f)
+                return;
             if (phase == 0) {
                 marketTouchX_ = x;
                 marketStart_ = marketScroll_;
@@ -887,9 +898,10 @@ namespace game {
                                const std::string& child, const std::string& value) {
         if (auto id = menu.find(parent, child)) {
             auto& n = menu.node(id);
-            auto translated=strings_.getText(value);
-            n.set("text",translated.empty()?value:translated);
-            if(n.text("font").empty())n.set("font", std::string("font_main_MSM"));
+            auto translated = strings_.getText(value);
+            n.set("text", translated.empty() ? value : translated);
+            if (n.text("font").empty())
+                n.set("font", std::string("font_main_MSM"));
             n.set("autoScale", 1.0);
             n.set("visible", 1.0);
         }
@@ -902,9 +914,9 @@ namespace game {
                            {"XpBar", level_}})
             if (auto id = menu.find(menu.root(), value.first))
                 setText(menu, id, "Text", std::to_string(value.second));
-        if(auto bar=menu.find(menu.root(),"XpBar"))
-            if(auto sprite=menu.find(bar,"Sprite"))
-                menu.node(sprite).set("barFraction",double(std::clamp(xp_%100,0,100))/100.);
+        if (auto bar = menu.find(menu.root(), "XpBar"))
+            if (auto sprite = menu.find(bar, "Sprite"))
+                menu.node(sprite).set("barFraction", double(std::clamp(xp_ % 100, 0, 100)) / 100.);
     }
 
     int WorldRuntime::monsterId(const std::string& type) const {
