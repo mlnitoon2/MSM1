@@ -8,6 +8,7 @@
 #include "sys/localization/LocalizationManager.h"
 #include "sys/gfx/ResourceSpriteFont.h"
 #include "sys/menu_redux/MenuRuntime.h"
+#include "sys/script/LuaScript2.h"
 #include <map>
 
 namespace game {
@@ -30,6 +31,7 @@ namespace game {
         }
 
         std::string takeNotice();
+        bool ambianceOff()const{return ambianceOff_;}
         void back();
 
         const std::string& activeMenu() const {
@@ -96,6 +98,7 @@ namespace game {
         sys::gfx::AnimationRenderer renderer_;
         sys::menu_redux::MenuRuntime hud_;
         sys::localization::LocalizationManager strings_;
+        std::unique_ptr<sys::script::LuaScript2> hudLua_;
         ContextBarData context_, monsterContext_, nurseryIdle_, nurseryOccupied_;
         const ContextBarData& activeContext() const;
         bool nurserySelected_ = false;
@@ -106,6 +109,7 @@ namespace game {
         std::shared_ptr<sys::res::ResourceSpriteSheet> buttons_;
         std::shared_ptr<sys::gfx::Image> buttonImage_;
         std::unique_ptr<sys::menu_redux::MenuRuntime> popup_;
+        std::unique_ptr<sys::script::LuaScript2> popupLua_;
         std::string popupName_, pendingMenu_;
         float popupTransition_ = 1.f;
         void updatePopupTransition(float dt);
@@ -148,7 +152,11 @@ namespace game {
         void initHud();
         void cue(const MidiNote& note);
         void openMenu(const std::string& name);
-        void initMenu(sys::menu_redux::MenuRuntime& menu, const std::string& name);
+        void initMenu(sys::menu_redux::MenuRuntime& menu, const std::string& name,
+                      std::unique_ptr<sys::script::LuaScript2>& interpreter);
+        void closePopup();
+        void queueSound(const std::string& path);
+        bool ambianceOff_=false;
         void submitContext(sys::gfx::GfxManager& manager);
         int contextHit(float x, float y) const;
     };
