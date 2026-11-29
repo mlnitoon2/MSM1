@@ -14,5 +14,6 @@ namespace game {
         std::string name, title, base, sheet, onInit;
         std::vector<ContextButton> buttons;
         static ContextBarData readDefault(const std::filesystem::path& path);
+        static ContextBarData read(const std::filesystem::path& path,const std::string& name);
     };
 } // namespace game

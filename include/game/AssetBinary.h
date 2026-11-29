@@ -53,6 +53,11 @@ namespace game {
             return s;
         }
 
+        void seek(size_t offset){
+            if(offset>bytes_.size())throw std::runtime_error("Invalid asset offset");
+            pos_=offset;
+        }
+
         bool end() const {
             return pos_ == bytes_.size();
         }

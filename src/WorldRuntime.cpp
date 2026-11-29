@@ -49,7 +49,12 @@ namespace game {
           catalog_(db::islandCatalog(libraries_, 1)),
           sfs_(save / "world.sfs", session, catalog_, libraries_, grid_.placementPixels()),
           island_(resources_, root_, 1), renderer_(root_), hud_(root_),
-          context_(ContextBarData::readDefault(root_ / "xml_bin/contextbar_def.bin")) {
+          context_(ContextBarData::readDefault(root_ / "xml_bin/contextbar_def.bin")),
+          monsterContext_(ContextBarData::read(root_/"xml_bin/contextbar_def.bin","MONSTER")),
+          nurseryIdle_(ContextBarData::read(root_/"xml_bin/contextbar_def.bin","NURSERY_IDLE")),
+          nurseryOccupied_(ContextBarData::read(root_/"xml_bin/contextbar_def.bin","NURSERY_OCCUPIED")) {
+        contextFont_=std::make_unique<sys::gfx::ResourceSpriteFont>(
+            sys::gfx::ResourceSpriteFont::Create(root_,"font_main_MSM"));
         sfs::SFSObjectWrapper query;
         query.put("last_updated", int64_t(0));
         query.put("client_version", "1.0.2");
@@ -138,6 +143,15 @@ namespace game {
                         pendingMenu_ = "world";
                         return true;
                     }
+                }
+                if(name=="popup_confirmation"){
+                    if(owner=="YesButton"){
+                        if(confirmationAction_=="gs_speed_up_hatching")eggAction(confirmationAction_);
+                        else if(confirmationAction_=="gs_sell_monster")monsterAction(confirmationAction_);
+                        else if(confirmationAction_=="gs_sell_egg")eggAction(confirmationAction_);
+                        confirmationAction_.clear();pendingMenu_="world";return true;
+                    }
+                    if(owner=="NoButton"){confirmationAction_.clear();pendingMenu_="world";return true;}
                 }
                 if (name == "popup_hatch_monster") {
                     if (owner == "PlaceButton") {
@@ -264,6 +278,16 @@ namespace game {
             for (auto label : {"CoinsFilter", "DiamondFilter", "FoodFilter", "FadeLayer"})
                 if (auto id = menu.find(menu.root(), label))
                     menu.node(id).set("visible", 0.0);
+        } else if(name=="popup_confirmation"){
+            if(auto bg=menu.find(menu.root(),"bg"))menu.node(bg).set("xOffset",0.0);
+            if(auto title=menu.find(menu.root(),"TitleLabel"))setText(menu,title,"Text","CONFIRMATION_TITLE");
+            if(auto notification=menu.find(menu.root(),"Notification"))setText(menu,notification,"Text",confirmationText_);
+            if(auto fade=menu.find(menu.root(),"FadedBG"))if(auto sprite=menu.find(fade,"Sprite"))menu.node(sprite).set("alpha",.5);
+            for(auto button:{"YesButton","NoButton"})if(auto id=menu.find(menu.root(),button)){
+                if(auto touch=menu.find(id,"Touch"))menu.node(touch).set("enabled",1.0);
+                for(auto sprite:{"UpSprite","DownSprite","Overlay"})if(auto sp=menu.find(id,sprite))menu.node(sp).set("size",.35);
+                if(auto sp=menu.find(id,"DownSprite"))menu.node(sp).set("visible",0.0);
+            }
         } else if (name == "popup_hatch_monster") {
             if (auto id = menu.find(menu.root(), "MonsterName"))
                 setText(menu, id, "Text",
@@ -299,7 +323,7 @@ namespace game {
         }
         if (name != "store_categoryselect" && name != "store" && name != "options" &&
             name != "friends" && name != "island_select" && name != "goals" &&
-            name != "popup_hatch_monster")
+            name != "popup_hatch_monster" && name!="popup_confirmation")
             return;
         auto menu = std::make_unique<sys::menu_redux::MenuRuntime>(root_);
         initMenu(*menu, name);
@@ -315,14 +339,20 @@ namespace game {
         popup_.reset();
         popupName_.clear();
         selected_.clear();
-        placingEgg_ = false;
+        placingEgg_ = false;selectedMonster_=0;nurserySelected_=false;
     }
 
+    const ContextBarData& WorldRuntime::activeContext() const {
+        if(nurserySelected_)return egg_.empty()?nurseryIdle_:nurseryOccupied_;
+        if(selectedMonster_&&monsters_.count(selectedMonster_))return monsterContext_;
+        return context_;
+    }
     int WorldRuntime::contextHit(float x, float y) const {
         if (viewMode_ || popup_ || y < 269 || y > 320)
             return -1;
-        for (size_t i = 0; i < context_.buttons.size(); ++i) {
-            float left = 640.f - 4 * 48.f + float(i) * 48.f;
+        const auto& ctx=activeContext();
+        for (size_t i = 0; i < ctx.buttons.size(); ++i) {
+            float left = 640.f - float(ctx.buttons.size()) * 48.f + float(i) * 48.f;
             if (x >= left && x < left + 48)
                 return int(i);
         }
@@ -332,9 +362,10 @@ namespace game {
     void WorldRuntime::submitContext(sys::gfx::GfxManager& manager) {
         if (viewMode_ || popup_)
             return;
-        for (size_t i = 0; i < context_.buttons.size(); ++i) {
-            const auto& b = context_.buttons[i];
-            float x = 640.f - 4 * 48.f + float(i) * 48.f + 24.f;
+        const auto& ctx=activeContext();
+        for (size_t i = 0; i < ctx.buttons.size(); ++i) {
+            const auto& b = ctx.buttons[i];
+            float x = 640.f - float(ctx.buttons.size()) * 48.f + float(i) * 48.f + 24.f;
             auto draw = [&](const std::string& name, float scale, float y) {
                 auto cell = buttons_->findSpriteByName(name);
                 if (!cell)
@@ -349,8 +380,24 @@ namespace game {
                                     sys::gfx::Matrix::scale(scale, scale));
                 manager.submit(sprite);
             };
-            draw(context_.base, .32f, 291);
-            draw(b.image, .29f * b.scale, 291);
+            draw(ctx.base, .32f, 286);
+            auto image=b.image;
+            auto label=b.label;
+            if(b.action=="mute_object"&&selectedMonster_&&monsters_.at(selectedMonster_).muted){
+                image="button_unmute";label="CONTEXTBAR_UNMUTE_LABEL";
+            }
+            if(b.action=="hatch_monster"){
+                auto now=std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count();
+                if(now>=eggHatches_)label="PLACE";
+            }
+            draw(image, .29f * b.scale, 286);
+            if(contextFont_){
+                auto text=strings_.getText(label);
+                if(text!=label&&!text.empty()){
+                    auto layout=contextFont_->layout(text,.16f,46,false,true,1,12);
+                    contextFont_->submit(manager,layout,x-23,305,{255,255,255,255},-2);
+                }
+            }
         }
     }
 
@@ -582,15 +629,8 @@ namespace game {
                 int hit = contextHit(x, y), old = contextTouch_;
                 contextTouch_ = -1;
                 if (hit == old) {
-                    const auto& action = context_.buttons[hit].action;
-                    if (action == "show_market")
-                        openMenu("store_categoryselect");
-                    else if (action == "show_options")
-                        openMenu("options");
-                    else if (action == "show_friends")
-                        openMenu("friends");
-                    else if (action == "show_map")
-                        openMenu("island_select");
+                    auto action=activeContext().buttons.at(hit).action;
+                    handleContext(action);
                 }
             } else if (phase == 3)
                 contextTouch_ = -1;
@@ -652,17 +692,18 @@ namespace game {
             if (!dragged_ && !placingEgg_ && selected_.empty()) {
                 if (std::abs(worldX() - nurseryPos_.first) < 24 &&
                     std::abs(worldY() - nurseryPos_.second) < 35) {
+                    nurserySelected_=true;selectedMonster_=0;
                     nurseryTap();
                     moving_ = 0;
                     return;
                 }
                 if (moving_) {
-                    selectedMonster_ = moving_;
-                    monsterAction("gs_collect_monster");
+                    selectedMonster_ = moving_;nurserySelected_=false;
                     moving_ = 0;
                     return;
                 }
             }
+            if(!dragged_&&!placingEgg_&&selected_.empty()){selectedMonster_=0;nurserySelected_=false;}
             auto tile = grid_.nearest(worldX() * 3744 / 640, worldY() * 1872 / 320, true);
             if (!tile) {
                 moving_ = 0;
@@ -887,17 +928,13 @@ namespace game {
 
     void WorldRuntime::nurseryTap() {
         update(sfs_.request("gs_player"));
-        if (egg_.empty()) {
-            openMenu("store");
-            return;
-        }
+        if (egg_.empty()) return;
         auto now = std::chrono::duration_cast<std::chrono::seconds>(
                        std::chrono::system_clock::now().time_since_epoch())
                        .count();
         if (now >= eggHatches_)
             openMenu("popup_hatch_monster");
-        else
-            notice_ = std::to_string(eggHatches_ - now) + "s";
+        // Occupied nursery context exposes the original speed-up button.
     }
 
     void WorldRuntime::eggAction(const std::string& action) {
@@ -927,6 +964,38 @@ namespace game {
             return;
         sfs::SFSObjectWrapper p;
         p.put("user_monster_id", int32_t(selectedMonster_));
-        update(sfs_.request(action, p));
+        if(action=="gs_mute_monster")p.put("muted",!monsters_.at(selectedMonster_).muted);
+        auto state=sfs_.request(action,p);
+        if(state.getBool("ok")&&action=="gs_sell_monster")selectedMonster_=0;
+        update(state);
+    }
+    void WorldRuntime::confirm(const std::string& action,const std::string& text){
+        confirmationAction_=action;confirmationText_=text;openMenu("popup_confirmation");
+    }
+    void WorldRuntime::handleContext(const std::string& action){
+        if(action=="show_market")openMenu("store_categoryselect");
+        else if(action=="show_options")openMenu("options");
+        else if(action=="show_friends")openMenu("friends");
+        else if(action=="show_map")openMenu("island_select");
+        else if(action=="buy_spore")openMenu("store");
+        else if(action=="hatch_monster"){
+            auto now=std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count();
+            if(!egg_.empty()&&now>=eggHatches_)openMenu("popup_hatch_monster");
+            else if(!egg_.empty())confirm("gs_speed_up_hatching","Finish hatching for 1 diamond? ("+std::to_string(eggHatches_-now)+"s)");
+        }else if(action=="collect_currency")monsterAction("gs_collect_monster");
+        else if(action=="feed_monster")monsterAction("gs_feed_monster");
+        else if(action=="mute_object")monsterAction("gs_mute_monster");
+        else if(action=="sell_object"&&selectedMonster_)confirm("gs_sell_monster","Sell this monster?");
+        // Original Move is performed by dragging the selected monster.
+        // Info and structure moving are not bound until their data is recovered.
+    }
+    std::pair<float,float> WorldRuntime::menuButtonCenter(const std::string& owner)const{
+        if(!popup_)throw std::runtime_error("No active menu");
+        auto id=popup_->find(popup_->root(),owner);
+        if(!id)throw std::runtime_error("Missing menu element "+owner);
+        if(auto t=popup_->find(id,"Touch"))id=t;
+        auto b=popup_->node(id).bounds;
+        if(b.w<=0||b.h<=0)throw std::runtime_error("Empty menu button "+owner);
+        return {b.x+b.w*.5f,b.y+b.h*.5f};
     }
 } // namespace game
