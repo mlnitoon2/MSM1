@@ -1,5 +1,5 @@
 #include "game/GameStartup.h"
-#include "sys/File.h"
+#include "game/ResourceLoaders.h"
 #include "sys/gfx/AssetImage.h"
 #include <stdexcept>
 
@@ -27,14 +27,11 @@ void GameStartup::tickStartup(sys::res::ResourceManager& resources) {
             });
             retained_.push_back(std::move(image));
         } else if (group == 1) {
-            // Retain original AE bytes until the early MSM animation layout is recovered.
-            auto data = resources.acquire<std::vector<std::uint8_t>>(entry.name, [&] {
-                auto bytes = sys::File::readAll(root_ / "xml_bin" / name);
-                if (bytes.empty())
-                    throw std::runtime_error("Empty animation: " + entry.name);
-                return bytes;
-            });
-            retained_.push_back(std::move(data));
+            auto animation = game::LoaderAEAnim::load(resources, root_, entry.name);
+            for (const auto& image : animation->images)
+                if (std::filesystem::path(image.path).extension() == ".xml")
+                    retained_.push_back(game::LoaderSpriteSheet::load(resources, root_, image.path));
+            retained_.push_back(std::move(animation));
         } else {
             throw std::runtime_error("Unimplemented startup resource group");
         }
