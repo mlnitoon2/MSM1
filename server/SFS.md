@@ -53,3 +53,7 @@ unknown original level/breeding/store rows remain empty. The exact
 original response nesting and field types are incomplete. The local
 client fetches these over SFS before gs_player, and derives the island
 catalog from that response. Placement now checks original grid cells.
+
+## Pass 10 gameplay
+
+Implemented local request handlers using original command names from the executable: gs_buy_egg (0x56ea55 file offset), gs_speed_up_hatching (0x56ec2b), gs_hatch_egg (0x56ec40), gs_sell_egg (0x56ec4d), gs_collect_monster (0x56ec69), gs_mute_monster (0x56ec8c), gs_feed_monster (0x56ec9c), gs_sell_monster (0x56ec59). Payload keys monster_id, user_egg_id, user_monster_id, laid_on, hatches_on, coins, diamonds, food are recovered strings. The exact production payload nesting is still unknown. Local monster IDs are deterministic gene bitmasks; all prices, incubation durations, starting resources, feeding and coin-production rates are provisional and kept in include/game/LocalBalance.h. Local persistence includes resources, nursery timestamps, monster levels, feeds, muted state and last coin collection. Direct local_place_monster bypass removed. No actual real-money purchases or production server calls.
