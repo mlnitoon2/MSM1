@@ -3,12 +3,9 @@
 namespace msm {
     const std::vector<std::string>& requiredAssets() {
         static const std::vector<std::string> paths{
-            "data/xml_bin/game_manifest.bin",
-            "data/audio/music/world01.mid",
-            "data/audio/music/world02.mid",
-            "data/audio/music/world03.mid",
-            "data/gfx/menu/logging_in.png",
-            "data/text/en.utf8",
+            "data/xml_bin/game_manifest.bin", "data/audio/music/world01.mid",
+            "data/audio/music/world02.mid",   "data/audio/music/world03.mid",
+            "data/gfx/menu/logging_in.png",   "data/text/en.utf8",
         };
         return paths;
     }

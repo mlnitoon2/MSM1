@@ -33,8 +33,8 @@ extern "C" JNIEXPORT void JNICALL Java_com_bigbluebubble_msm1_MSMActivity_native
     }
 }
 
-extern "C" JNIEXPORT void JNICALL Java_com_bigbluebubble_msm1_MSMActivity_nativeResize(
-    JNIEnv* env, jclass, jint width, jint height) {
+extern "C" JNIEXPORT void JNICALL
+Java_com_bigbluebubble_msm1_MSMActivity_nativeResize(JNIEnv* env, jclass, jint width, jint height) {
     try {
         if (game)
             game->resize(width, height);
@@ -43,8 +43,9 @@ extern "C" JNIEXPORT void JNICALL Java_com_bigbluebubble_msm1_MSMActivity_native
     }
 }
 
-extern "C" JNIEXPORT void JNICALL Java_com_bigbluebubble_msm1_MSMActivity_nativeTick(
-    JNIEnv* env, jclass, jfloat dt) {
+extern "C" JNIEXPORT void JNICALL Java_com_bigbluebubble_msm1_MSMActivity_nativeTick(JNIEnv* env,
+                                                                                     jclass,
+                                                                                     jfloat dt) {
     try {
         if (game)
             game->tick(dt);
@@ -53,19 +54,19 @@ extern "C" JNIEXPORT void JNICALL Java_com_bigbluebubble_msm1_MSMActivity_native
     }
 }
 
-extern "C" JNIEXPORT void JNICALL
-Java_com_bigbluebubble_msm1_MSMActivity_nativePause(JNIEnv*, jclass) {
+extern "C" JNIEXPORT void JNICALL Java_com_bigbluebubble_msm1_MSMActivity_nativePause(JNIEnv*,
+                                                                                      jclass) {
     if (game)
         game->pause();
 }
 
-extern "C" JNIEXPORT void JNICALL
-Java_com_bigbluebubble_msm1_MSMActivity_nativeResume(JNIEnv*, jclass) {
+extern "C" JNIEXPORT void JNICALL Java_com_bigbluebubble_msm1_MSMActivity_nativeResume(JNIEnv*,
+                                                                                       jclass) {
     if (game)
         game->resume();
 }
 
-extern "C" JNIEXPORT void JNICALL
-Java_com_bigbluebubble_msm1_MSMActivity_nativeStop(JNIEnv*, jclass) {
+extern "C" JNIEXPORT void JNICALL Java_com_bigbluebubble_msm1_MSMActivity_nativeStop(JNIEnv*,
+                                                                                     jclass) {
     game.reset();
 }
