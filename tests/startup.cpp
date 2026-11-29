@@ -29,14 +29,15 @@ int main(int argc, char** argv) {
     if (game.world().tileCount() != 950 || game.world().contextCount() != 4)
         throw std::runtime_error("Original grid/context inventory mismatch");
     auto point = game.world().firstPlacement();
-    game.world().touch(0,520,286);
-    game.world().touch(2,520,286);
-    if(game.world().activeMenu()!="store_categoryselect")throw std::runtime_error("Original market button not routed");
-    auto market=game.world().menuButtonCenter("MonstersButton");
-    game.world().touch(0,market.first,market.second);
-    game.world().touch(2,market.first,market.second);
-    game.tick(1.f/60);
-    if(game.world().activeMenu()!="store"||game.world().marketCardCount()==0)
+    game.world().touch(0, 520, 286);
+    game.world().touch(2, 520, 286);
+    if (game.world().activeMenu() != "store_categoryselect")
+        throw std::runtime_error("Original market button not routed");
+    auto market = game.world().menuButtonCenter("MonstersButton");
+    game.world().touch(0, market.first, market.second);
+    game.world().touch(2, market.first, market.second);
+    game.tick(1.f / 60);
+    if (game.world().activeMenu() != "store" || game.world().marketCardCount() == 0)
         throw std::runtime_error("Original monster market not populated");
     game.renderIsland();
     game.world().selectMarketMonster("C");

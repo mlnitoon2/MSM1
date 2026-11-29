@@ -44,8 +44,12 @@ namespace game {
             return coins_;
         }
 
-        std::pair<float,float> menuButtonCenter(const std::string& owner)const;
-        size_t marketCardCount()const{return storeCards_.size();}
+        std::pair<float, float> menuButtonCenter(const std::string& owner) const;
+
+        size_t marketCardCount() const {
+            return storeCards_.size();
+        }
+
         // Native command entry points also used by regression tests.
         void selectMarketMonster(const std::string& type) {
             selectStoreItem(type);
@@ -92,12 +96,12 @@ namespace game {
         sys::gfx::AnimationRenderer renderer_;
         sys::menu_redux::MenuRuntime hud_;
         sys::localization::LocalizationManager strings_;
-        ContextBarData context_,monsterContext_,nurseryIdle_,nurseryOccupied_;
-        const ContextBarData& activeContext()const;
-        bool nurserySelected_=false;
-        std::string confirmationAction_,confirmationText_;
+        ContextBarData context_, monsterContext_, nurseryIdle_, nurseryOccupied_;
+        const ContextBarData& activeContext() const;
+        bool nurserySelected_ = false;
+        std::string confirmationAction_, confirmationText_;
         std::unique_ptr<sys::gfx::ResourceSpriteFont> contextFont_;
-        void confirm(const std::string&,const std::string&);
+        void confirm(const std::string&, const std::string&);
         void handleContext(const std::string& action);
         std::shared_ptr<sys::res::ResourceSpriteSheet> buttons_;
         std::shared_ptr<sys::gfx::Image> buttonImage_;
