@@ -64,11 +64,17 @@ namespace game {
         });
         // Use an original nursery animation on a real cell; starter placement
         // is local until the original new-player server record is recovered.
-        auto cells=grid_.placementPixels();float best=1e9f;
-        for(auto p:cells){float d=(p.first-390)*(p.first-390)+(p.second-142)*(p.second-142);
-            if(d<best){best=d;nurseryPos_=p;}}
-        nurseryResource_=LoaderAEAnim::load(resources_,root_,"structure_nursery.bin");
-        nursery_=std::make_unique<sys::gfx::AEAnim>(nurseryResource_);
+        auto cells = grid_.placementPixels();
+        float best = 1e9f;
+        for (auto p : cells) {
+            float d = (p.first - 390) * (p.first - 390) + (p.second - 142) * (p.second - 142);
+            if (d < best) {
+                best = d;
+                nurseryPos_ = p;
+            }
+        }
+        nurseryResource_ = LoaderAEAnim::load(resources_, root_, "structure_nursery.bin");
+        nursery_ = std::make_unique<sys::gfx::AEAnim>(nurseryResource_);
         nursery_->setAnimation("structure_nursery");
         update(sfs_.request("gs_player"));
         initHud();
@@ -117,19 +123,35 @@ namespace game {
             auto& n = m.node(id);
             auto owner = m.node(m.owner(id)).name;
             if (event == "onTouchUp") {
-                if(name=="store"){
-                    for(auto p=m.owner(id);p;p=m.node(p).parent)
-                        if(auto card=storeCards_.find(p);card!=storeCards_.end()){
-                            if(!marketDrag_)selectStoreItem(card->second);
+                if (name == "store") {
+                    for (auto p = m.owner(id); p; p = m.node(p).parent)
+                        if (auto card = storeCards_.find(p); card != storeCards_.end()) {
+                            if (!marketDrag_)
+                                selectStoreItem(card->second);
                             return true;
                         }
-                    if(owner=="BuyButton"){buyEgg();return true;}
-                    if(owner=="QuitButton"){pendingMenu_="world";return true;}
+                    if (owner == "BuyButton") {
+                        buyEgg();
+                        return true;
+                    }
+                    if (owner == "QuitButton") {
+                        pendingMenu_ = "world";
+                        return true;
+                    }
                 }
-                if(name=="popup_hatch_monster"){
-                    if(owner=="PlaceButton"){eggAction("place");return true;}
-                    if(owner=="SellButton"){eggAction("gs_sell_egg");return true;}
-                    if(owner=="CloseButton"){pendingMenu_="world";return true;}
+                if (name == "popup_hatch_monster") {
+                    if (owner == "PlaceButton") {
+                        eggAction("place");
+                        return true;
+                    }
+                    if (owner == "SellButton") {
+                        eggAction("gs_sell_egg");
+                        return true;
+                    }
+                    if (owner == "CloseButton") {
+                        pendingMenu_ = "world";
+                        return true;
+                    }
                 }
                 if (owner == "ViewButton") {
                     viewMode_ = !viewMode_;
@@ -180,7 +202,8 @@ namespace game {
                     n.set("alignment", 1.0);
                 }
             }
-            if (n.type == "ninesliceComponent" && (owner=="CoinCounter"||owner=="DiamondCounter"||owner=="FoodCounter")) {
+            if (n.type == "ninesliceComponent" &&
+                (owner == "CoinCounter" || owner == "DiamondCounter" || owner == "FoodCounter")) {
                 // Explicit original scaled content bounds. Do not add the raw
                 // 50/30 texel borders as 50/30 screen pixels.
                 n.set("includeBorder", 0.0);
@@ -230,20 +253,33 @@ namespace game {
             return true;
         };
         menu.initialize();
-        if(name=="store"){
+        if (name == "store") {
             populateMarket(menu);
-            if(auto title=menu.find(menu.root(),"StoreTitle"))setText(menu,title,"Text","Monsters");
-            for(auto label:{"LeftEnd","RightEnd"})if(auto title=menu.find(menu.root(),"StoreTitle"))
-                if(auto id=menu.find(title,label))menu.node(id).set("spriteName",std::string("bookend_monsters"));
-            for(auto label:{"CoinsFilter","DiamondFilter","FoodFilter","FadeLayer"})if(auto id=menu.find(menu.root(),label))menu.node(id).set("visible",0.0);
-        }else if(name=="popup_hatch_monster"){
-            if(auto id=menu.find(menu.root(),"MonsterName"))setText(menu,id,"Text",localBalance::name(egg_)?localBalance::name(egg_):egg_);
-            if(auto id=menu.find(menu.root(),"MonsterAnim"))if(auto sprite=menu.find(id,"Sprite")){
-                auto& n=menu.node(sprite);n.set("animationName",fileFor(egg_));n.set("composition",std::string("Store"));n.set("size",.65);
-            }
-            if(auto id=menu.find(menu.root(),"ShareButton"))menu.node(id).set("visible",0.0);
+            if (auto title = menu.find(menu.root(), "StoreTitle"))
+                setText(menu, title, "Text", "Monsters");
+            for (auto label : {"LeftEnd", "RightEnd"})
+                if (auto title = menu.find(menu.root(), "StoreTitle"))
+                    if (auto id = menu.find(title, label))
+                        menu.node(id).set("spriteName", std::string("bookend_monsters"));
+            for (auto label : {"CoinsFilter", "DiamondFilter", "FoodFilter", "FadeLayer"})
+                if (auto id = menu.find(menu.root(), label))
+                    menu.node(id).set("visible", 0.0);
+        } else if (name == "popup_hatch_monster") {
+            if (auto id = menu.find(menu.root(), "MonsterName"))
+                setText(menu, id, "Text",
+                        localBalance::name(egg_) ? localBalance::name(egg_) : egg_);
+            if (auto id = menu.find(menu.root(), "MonsterAnim"))
+                if (auto sprite = menu.find(id, "Sprite")) {
+                    auto& n = menu.node(sprite);
+                    n.set("animationName", fileFor(egg_));
+                    n.set("composition", std::string("Store"));
+                    n.set("size", .65);
+                }
+            if (auto id = menu.find(menu.root(), "ShareButton"))
+                menu.node(id).set("visible", 0.0);
         }
-        updateHud(menu);menu.solve();
+        updateHud(menu);
+        menu.solve();
         menu.reuseUnchangedLayout = true;
     }
 
@@ -252,13 +288,18 @@ namespace game {
     }
 
     void WorldRuntime::openMenu(const std::string& name) {
-        if(name=="world"){popup_.reset();popupName_.clear();return;}
+        if (name == "world") {
+            popup_.reset();
+            popupName_.clear();
+            return;
+        }
         if (name == "close") {
             back();
             return;
         }
         if (name != "store_categoryselect" && name != "store" && name != "options" &&
-            name != "friends" && name != "island_select" && name != "goals" && name!="popup_hatch_monster")
+            name != "friends" && name != "island_select" && name != "goals" &&
+            name != "popup_hatch_monster")
             return;
         auto menu = std::make_unique<sys::menu_redux::MenuRuntime>(root_);
         initMenu(*menu, name);
@@ -273,7 +314,8 @@ namespace game {
         }
         popup_.reset();
         popupName_.clear();
-        selected_.clear();placingEgg_=false;
+        selected_.clear();
+        placingEgg_ = false;
     }
 
     int WorldRuntime::contextHit(float x, float y) const {
@@ -317,11 +359,18 @@ namespace game {
             notice_ = state.getString("message", "Local request rejected");
             return;
         }
-        coins_=state.getInt("coins");diamonds_=state.getInt("diamonds");food_=state.getInt("food");
-        xp_=state.getInt("xp");level_=state.getInt("level",1);
-        egg_.clear();eggId_=0;eggHatches_=0;
-        if(auto egg=state.getSFSObj("nursery")){
-            egg_=egg->getString("type");eggId_=egg->getInt("user_egg_id");eggHatches_=egg->getLong("hatches_on");
+        coins_ = state.getInt("coins");
+        diamonds_ = state.getInt("diamonds");
+        food_ = state.getInt("food");
+        xp_ = state.getInt("xp");
+        level_ = state.getInt("level", 1);
+        egg_.clear();
+        eggId_ = 0;
+        eggHatches_ = 0;
+        if (auto egg = state.getSFSObj("nursery")) {
+            egg_ = egg->getString("type");
+            eggId_ = egg->getInt("user_egg_id");
+            eggHatches_ = egg->getLong("hatches_on");
         }
         updateNursery();
         auto list = state.getSFSArray("monsters");
@@ -341,12 +390,15 @@ namespace game {
                 auto animation = std::make_unique<sys::gfx::AEAnim>(res);
                 animation->setAnimation("Idle");
                 it = monsters_
-                         .emplace(id, Monster{id, 0, 0, type,1,0,false,std::move(res),std::move(animation)})
+                         .emplace(id, Monster{id, 0, 0, type, 1, 0, false, std::move(res),
+                                              std::move(animation)})
                          .first;
             }
             it->second.x = p->getInt("pos_x");
             it->second.y = p->getInt("pos_y");
-            it->second.level=p->getInt("level",1);it->second.coins=p->getInt("collected_coins");it->second.muted=p->getBool("muted");
+            it->second.level = p->getInt("level", 1);
+            it->second.coins = p->getInt("collected_coins");
+            it->second.muted = p->getBool("muted");
         }
         for (auto it = monsters_.begin(); it != monsters_.end();)
             if (!seen.count(it->first))
@@ -363,7 +415,8 @@ namespace game {
         bool audible = note.track == "Bass";
         for (auto& pair : monsters_) {
             auto& m = pair.second;
-            if (m.muted)continue;
+            if (m.muted)
+                continue;
             if (m.type == type) {
                 audible = true;
                 if (m.animation->hasAnimation(name))
@@ -395,8 +448,10 @@ namespace game {
         }
         for (const auto& note : song_.advance(dt))
             cue(note);
-        if(nursery_)nursery_->tick(dt);
-        updateNursery();updateHud(hud_);
+        if (nursery_)
+            nursery_->tick(dt);
+        updateNursery();
+        updateHud(hud_);
         hud_.tick(dt);
         if (popup_)
             popup_->tick(dt);
@@ -423,7 +478,7 @@ namespace game {
             sorted.push_back(&p.second);
         std::stable_sort(sorted.begin(), sorted.end(), [](auto a, auto b) { return a->y < b->y; });
         manager.setLayerOffset(16);
-        submitNursery(manager,camera,scale);
+        submitNursery(manager, camera, scale);
         for (auto m : sorted) {
             const bool preview = touching_ && moving_ == m->id && dragged_;
             const float x = preview ? previewX_ : float(m->x);
@@ -495,19 +550,27 @@ namespace game {
         if (!std::isfinite(x) || !std::isfinite(y))
             return;
         if (popup_) {
-            if (phase == 0){
-                marketTouchX_=x;marketStart_=marketScroll_;marketDrag_=false;
-                popup_->touchDown(x,y);
-            }else if(phase==1){
-                if(popupName_=="store"&&(marketDrag_||std::abs(x-marketTouchX_)>6)){
-                    if(!marketDrag_)popup_->touchCancel();
-                    marketDrag_=true;marketScroll_=std::clamp(marketStart_+marketTouchX_-x,0.f,
-                        std::max(0.f,float(storeCards_.size())*166.f-610.f));
+            if (phase == 0) {
+                marketTouchX_ = x;
+                marketStart_ = marketScroll_;
+                marketDrag_ = false;
+                popup_->touchDown(x, y);
+            } else if (phase == 1) {
+                if (popupName_ == "store" && (marketDrag_ || std::abs(x - marketTouchX_) > 6)) {
+                    if (!marketDrag_)
+                        popup_->touchCancel();
+                    marketDrag_ = true;
+                    marketScroll_ =
+                        std::clamp(marketStart_ + marketTouchX_ - x, 0.f,
+                                   std::max(0.f, float(storeCards_.size()) * 166.f - 610.f));
                     layoutMarket(*popup_);
-                }else popup_->touchDrag(x,y);
-            }else if(phase==2){
-                if(!marketDrag_)popup_->touchUp(x,y);
-            }else if(phase==3)popup_->touchCancel();
+                } else
+                    popup_->touchDrag(x, y);
+            } else if (phase == 2) {
+                if (!marketDrag_)
+                    popup_->touchUp(x, y);
+            } else if (phase == 3)
+                popup_->touchCancel();
             return;
         }
         if (phase == 0) {
@@ -586,11 +649,19 @@ namespace game {
                 return;
             }
             sfs::SFSObjectWrapper p;
-            if(!dragged_&&!placingEgg_&&selected_.empty()){
-                if(std::abs(worldX()-nurseryPos_.first)<24&&std::abs(worldY()-nurseryPos_.second)<35){
-                    nurseryTap();moving_=0;return;
+            if (!dragged_ && !placingEgg_ && selected_.empty()) {
+                if (std::abs(worldX() - nurseryPos_.first) < 24 &&
+                    std::abs(worldY() - nurseryPos_.second) < 35) {
+                    nurseryTap();
+                    moving_ = 0;
+                    return;
                 }
-                if(moving_){selectedMonster_=moving_;monsterAction("gs_collect_monster");moving_=0;return;}
+                if (moving_) {
+                    selectedMonster_ = moving_;
+                    monsterAction("gs_collect_monster");
+                    moving_ = 0;
+                    return;
+                }
             }
             auto tile = grid_.nearest(worldX() * 3744 / 640, worldY() * 1872 / 320, true);
             if (!tile) {
@@ -599,12 +670,15 @@ namespace game {
             }
             p.put("pos_x", int32_t(std::lround(tile->x * 640 / 3744)));
             p.put("pos_y", int32_t(std::lround(tile->y * 320 / 1872)));
-            if(placingEgg_&&!dragged_){
-                p.put("user_egg_id",eggId_);
-                auto state=sfs_.request("gs_hatch_egg",p);
-                if(state.getBool("ok")){placingEgg_=false;selected_.clear();}
+            if (placingEgg_ && !dragged_) {
+                p.put("user_egg_id", eggId_);
+                auto state = sfs_.request("gs_hatch_egg", p);
+                if (state.getBool("ok")) {
+                    placingEgg_ = false;
+                    selected_.clear();
+                }
                 update(state);
-            }else if (!selected_.empty() && !dragged_) {
+            } else if (!selected_.empty() && !dragged_) {
                 p.put("type", selected_);
                 // No direct monster creation: purchase and hatch must precede placement.
                 auto state = sfs_.request("gs_hatch_egg", p);
@@ -624,133 +698,235 @@ namespace game {
         }
     }
 
-    void WorldRuntime::setText(sys::menu_redux::MenuRuntime& menu,unsigned parent,
-                               const std::string& child,const std::string& value){
-        if(auto id=menu.find(parent,child)){
-            auto& n=menu.node(id);n.set("text",value);n.set("font",std::string("font_main_MSM"));
-            n.set("autoScale",1.0);n.set("visible",1.0);
+    void WorldRuntime::setText(sys::menu_redux::MenuRuntime& menu, unsigned parent,
+                               const std::string& child, const std::string& value) {
+        if (auto id = menu.find(parent, child)) {
+            auto& n = menu.node(id);
+            n.set("text", value);
+            n.set("font", std::string("font_main_MSM"));
+            n.set("autoScale", 1.0);
+            n.set("visible", 1.0);
         }
     }
-    void WorldRuntime::updateHud(sys::menu_redux::MenuRuntime& menu){
-        for(auto value:{std::pair<const char*,int>{"CoinCounter",coins_},{"DiamondCounter",diamonds_},{"FoodCounter",food_},{"XpBar",level_}})
-            if(auto id=menu.find(menu.root(),value.first))setText(menu,id,"Text",std::to_string(value.second));
+
+    void WorldRuntime::updateHud(sys::menu_redux::MenuRuntime& menu) {
+        for (auto value : {std::pair<const char*, int>{"CoinCounter", coins_},
+                           {"DiamondCounter", diamonds_},
+                           {"FoodCounter", food_},
+                           {"XpBar", level_}})
+            if (auto id = menu.find(menu.root(), value.first))
+                setText(menu, id, "Text", std::to_string(value.second));
     }
-    int WorldRuntime::monsterId(const std::string& type)const{
-        if(auto list=libraries_.getSFSArray("monsters_data"))for(const auto& v:list->values){
-            auto p=std::get<std::shared_ptr<sfs::SFSObjectWrapper>>(v);
-            if(p->getString("genes")==type)return p->getInt("monster_id");
-        }
+
+    int WorldRuntime::monsterId(const std::string& type) const {
+        if (auto list = libraries_.getSFSArray("monsters_data"))
+            for (const auto& v : list->values) {
+                auto p = std::get<std::shared_ptr<sfs::SFSObjectWrapper>>(v);
+                if (p->getString("genes") == type)
+                    return p->getInt("monster_id");
+            }
         return 0;
     }
-    void WorldRuntime::populateMarket(sys::menu_redux::MenuRuntime& menu){
-        storeCards_.clear();marketScroll_=0;storeSelection_.clear();
-        auto parent=menu.find(menu.root(),"StoreItems");
-        if(!parent)throw std::runtime_error("Original StoreItems missing");
-        auto rows=libraries_.getSFSArray("store_item_data");
-        if(!rows)throw std::runtime_error("Missing store library");
+
+    void WorldRuntime::populateMarket(sys::menu_redux::MenuRuntime& menu) {
+        storeCards_.clear();
+        marketScroll_ = 0;
+        storeSelection_.clear();
+        auto parent = menu.find(menu.root(), "StoreItems");
+        if (!parent)
+            throw std::runtime_error("Original StoreItems missing");
+        auto rows = libraries_.getSFSArray("store_item_data");
+        if (!rows)
+            throw std::runtime_error("Missing store library");
         std::vector<std::string> types;
-        for(const auto& v:rows->values){
-            auto row=std::get<std::shared_ptr<sfs::SFSObjectWrapper>>(v);
-            auto type=row->getString("genes");if(catalog_.count(type))types.push_back(type);
+        for (const auto& v : rows->values) {
+            auto row = std::get<std::shared_ptr<sfs::SFSObjectWrapper>>(v);
+            auto type = row->getString("genes");
+            if (catalog_.count(type))
+                types.push_back(type);
         }
-        std::sort(types.begin(),types.end(),[](auto& a,auto& b){return a.size()!=b.size()?a.size()<b.size():a<b;});
-        for(const auto& type:types){
-            sys::res::XmlNode def;def.name="template";def.attributes["type"]="template_storeitem";
-            def.attributes["name"]="storeItem"+std::to_string(storeCards_.size());
-            auto card=menu.appendTemplate(parent,def);
-            storeCards_[card]=type;
-            auto& n=menu.node(card);n.set("width",150.0);n.set("height",205.0);n.set("priority",-18.0);
-            n.set("absoluteY",65.0);
-            if(auto id=menu.find(card,"Sprite")){auto& p=menu.node(id);p.set("width",150.0);p.set("height",205.0);}
-            for(auto name:{"NewLabel","SaleLabel","CurrencyAmount","CurrencyCost","DiamondCost","FoodCost","OtherCost","LevelReq","maxAmount","monsterCount","RemixButton"})
-                if(auto id=menu.find(card,name))menu.node(id).set("visible",0.0);
-            if(auto id=menu.find(card,"TitleFrame")){
-                auto& p=menu.node(id);p.set("width",135.0);p.set("height",30.0);
-                setText(menu,id,"Text",localBalance::name(type)?localBalance::name(type):type);
+        std::sort(types.begin(), types.end(), [](auto& a, auto& b) {
+            return a.size() != b.size() ? a.size() < b.size() : a < b;
+        });
+        for (const auto& type : types) {
+            sys::res::XmlNode def;
+            def.name = "template";
+            def.attributes["type"] = "template_storeitem";
+            def.attributes["name"] = "storeItem" + std::to_string(storeCards_.size());
+            auto card = menu.appendTemplate(parent, def);
+            storeCards_[card] = type;
+            auto& n = menu.node(card);
+            n.set("width", 150.0);
+            n.set("height", 205.0);
+            n.set("priority", -18.0);
+            n.set("absoluteY", 65.0);
+            if (auto id = menu.find(card, "Sprite")) {
+                auto& p = menu.node(id);
+                p.set("width", 150.0);
+                p.set("height", 205.0);
             }
-            if(auto id=menu.find(card,"CoinCost"))setText(menu,id,"Text",std::to_string(localBalance::eggCost(type)));
-            if(auto id=menu.find(card,"MonsterAnim"))if(auto sprite=menu.find(id,"Sprite")){
-                auto& p=menu.node(sprite);p.set("animationName",fileFor(type));p.set("composition",std::string("Store"));p.set("size",.65);p.set("visible",1.0);
+            for (auto name :
+                 {"NewLabel", "SaleLabel", "CurrencyAmount", "CurrencyCost", "DiamondCost",
+                  "FoodCost", "OtherCost", "LevelReq", "maxAmount", "monsterCount", "RemixButton"})
+                if (auto id = menu.find(card, name))
+                    menu.node(id).set("visible", 0.0);
+            if (auto id = menu.find(card, "TitleFrame")) {
+                auto& p = menu.node(id);
+                p.set("width", 135.0);
+                p.set("height", 30.0);
+                setText(menu, id, "Text",
+                        localBalance::name(type) ? localBalance::name(type) : type);
             }
-            if(auto id=menu.find(card,"Touch")){auto& p=menu.node(id);p.set("enabled",1.0);p.set("touchEnabled",1.0);}
+            if (auto id = menu.find(card, "CoinCost"))
+                setText(menu, id, "Text", std::to_string(localBalance::eggCost(type)));
+            if (auto id = menu.find(card, "MonsterAnim"))
+                if (auto sprite = menu.find(id, "Sprite")) {
+                    auto& p = menu.node(sprite);
+                    p.set("animationName", fileFor(type));
+                    p.set("composition", std::string("Store"));
+                    p.set("size", .65);
+                    p.set("visible", 1.0);
+                }
+            if (auto id = menu.find(card, "Touch")) {
+                auto& p = menu.node(id);
+                p.set("enabled", 1.0);
+                p.set("touchEnabled", 1.0);
+            }
         }
-        if(auto info=menu.find(menu.root(),"InfoPane"))menu.node(info).set("visible",0.0);
+        if (auto info = menu.find(menu.root(), "InfoPane"))
+            menu.node(info).set("visible", 0.0);
         layoutMarket(menu);
     }
-    void WorldRuntime::layoutMarket(sys::menu_redux::MenuRuntime& menu){
-        size_t i=0;
-        for(auto& entry:storeCards_){
-            float x=16.f+166.f*float(i++)-marketScroll_;
-            menu.node(entry.first).set("absoluteX",double(x));
-            menu.node(entry.first).set("visible",(x+150>0&&x<640)?1.0:0.0);
+
+    void WorldRuntime::layoutMarket(sys::menu_redux::MenuRuntime& menu) {
+        size_t i = 0;
+        for (auto& entry : storeCards_) {
+            float x = 16.f + 166.f * float(i++) - marketScroll_;
+            menu.node(entry.first).set("absoluteX", double(x));
+            menu.node(entry.first).set("visible", (x + 150 > 0 && x < 640) ? 1.0 : 0.0);
         }
         menu.solve();
     }
-    void WorldRuntime::selectStoreItem(const std::string& type){
-        if(!catalog_.count(type))return;storeSelection_=type;
-        if(!popup_||popupName_!="store")return;
-        auto& menu=*popup_;
-        auto info=menu.find(menu.root(),"InfoPane");
-        if(!info)return;
-        auto& n=menu.node(info);n.set("visible",1.0);
+
+    void WorldRuntime::selectStoreItem(const std::string& type) {
+        if (!catalog_.count(type))
+            return;
+        storeSelection_ = type;
+        if (!popup_ || popupName_ != "store")
+            return;
+        auto& menu = *popup_;
+        auto info = menu.find(menu.root(), "InfoPane");
+        if (!info)
+            return;
+        auto& n = menu.node(info);
+        n.set("visible", 1.0);
         // Original info pane starts hidden and its BuyButton is enabled on selection.
-        n.set("absoluteX",135.0);n.set("absoluteY",82.0);n.set("priority",-70.0);
-        if(auto id=menu.find(info,"bg")){auto& p=menu.node(id);p.set("alpha",1.0);p.set("includeBorder",0.0);}
-        if(auto id=menu.find(info,"ObjectDesc")){
-            setText(menu,id,"Text",std::string(localBalance::name(type)?localBalance::name(type):type)+"  -  "+std::to_string(localBalance::eggCost(type))+" coins");
-            if(auto text=menu.find(id,"Text"))menu.node(text).set("alpha",1.0);
+        n.set("absoluteX", 135.0);
+        n.set("absoluteY", 82.0);
+        n.set("priority", -70.0);
+        if (auto id = menu.find(info, "bg")) {
+            auto& p = menu.node(id);
+            p.set("alpha", 1.0);
+            p.set("includeBorder", 0.0);
         }
-        if(auto id=menu.find(info,"BuyButton")){
-            setText(menu,id,"Text","BUY_BUTTON");
-            if(auto touch=menu.find(id,"Touch"))menu.node(touch).set("enabled",1.0);
+        if (auto id = menu.find(info, "ObjectDesc")) {
+            setText(menu, id, "Text",
+                    std::string(localBalance::name(type) ? localBalance::name(type) : type) +
+                        "  -  " + std::to_string(localBalance::eggCost(type)) + " coins");
+            if (auto text = menu.find(id, "Text"))
+                menu.node(text).set("alpha", 1.0);
+        }
+        if (auto id = menu.find(info, "BuyButton")) {
+            setText(menu, id, "Text", "BUY_BUTTON");
+            if (auto touch = menu.find(id, "Touch"))
+                menu.node(touch).set("enabled", 1.0);
         }
         menu.solve();
     }
-    void WorldRuntime::buyEgg(){
-        if(storeSelection_.empty())return;
-        sfs::SFSObjectWrapper p;p.put("monster_id",int32_t(monsterId(storeSelection_)));
-        auto state=sfs_.request("gs_buy_egg",p);
-        if(state.getBool("ok")){pendingMenu_="world";storeSelection_.clear();}
-        update(state);if(popup_)updateHud(*popup_);
-    }
-    void WorldRuntime::updateNursery(){
-        if(!nursery_)return;
-        auto now=std::chrono::duration_cast<std::chrono::seconds>(
-            std::chrono::system_clock::now().time_since_epoch()).count();
-        const std::string wanted=egg_.empty()?"structure_nursery":
-            now>=eggHatches_?"structure_nursery_finished":"structure_nursery_lit";
-        if(nurseryClip_!=wanted){nursery_->setAnimation(wanted);nurseryClip_=wanted;}
-    }
-    void WorldRuntime::submitNursery(sys::gfx::GfxManager& manager,const sys::gfx::Matrix& camera,float scale){
-        if(!nursery_)return;
-        auto matrix=camera*sys::gfx::Matrix::translation(nurseryPos_.first,nurseryPos_.second)*
-            sys::gfx::Matrix::scale(scale,scale)*sys::gfx::Matrix::translation(-nursery_->width()/2,-nursery_->height()/2);
-        renderer_.submit(manager,*nursery_,matrix);
-    }
-    void WorldRuntime::nurseryTap(){
-        update(sfs_.request("gs_player"));
-        if(egg_.empty()){openMenu("store");return;}
-        auto now=std::chrono::duration_cast<std::chrono::seconds>(
-            std::chrono::system_clock::now().time_since_epoch()).count();
-        if(now>=eggHatches_)openMenu("popup_hatch_monster");
-        else notice_=std::to_string(eggHatches_-now)+"s";
-    }
-    void WorldRuntime::eggAction(const std::string& action){
-        if(egg_.empty())return;
-        if(action=="place"){
-            auto now=std::chrono::duration_cast<std::chrono::seconds>(
-                std::chrono::system_clock::now().time_since_epoch()).count();
-            if(now<eggHatches_)return;
-            placingEgg_=true;selected_=egg_;pendingMenu_="world";return;
+
+    void WorldRuntime::buyEgg() {
+        if (storeSelection_.empty())
+            return;
+        sfs::SFSObjectWrapper p;
+        p.put("monster_id", int32_t(monsterId(storeSelection_)));
+        auto state = sfs_.request("gs_buy_egg", p);
+        if (state.getBool("ok")) {
+            pendingMenu_ = "world";
+            storeSelection_.clear();
         }
-        sfs::SFSObjectWrapper p;p.put("user_egg_id",eggId_);
-        auto state=sfs_.request(action,p);
-        if(state.getBool("ok"))pendingMenu_="world";
+        update(state);
+        if (popup_)
+            updateHud(*popup_);
+    }
+
+    void WorldRuntime::updateNursery() {
+        if (!nursery_)
+            return;
+        auto now = std::chrono::duration_cast<std::chrono::seconds>(
+                       std::chrono::system_clock::now().time_since_epoch())
+                       .count();
+        const std::string wanted = egg_.empty()         ? "structure_nursery"
+                                   : now >= eggHatches_ ? "structure_nursery_finished"
+                                                        : "structure_nursery_lit";
+        if (nurseryClip_ != wanted) {
+            nursery_->setAnimation(wanted);
+            nurseryClip_ = wanted;
+        }
+    }
+
+    void WorldRuntime::submitNursery(sys::gfx::GfxManager& manager, const sys::gfx::Matrix& camera,
+                                     float scale) {
+        if (!nursery_)
+            return;
+        auto matrix =
+            camera * sys::gfx::Matrix::translation(nurseryPos_.first, nurseryPos_.second) *
+            sys::gfx::Matrix::scale(scale, scale) *
+            sys::gfx::Matrix::translation(-nursery_->width() / 2, -nursery_->height() / 2);
+        renderer_.submit(manager, *nursery_, matrix);
+    }
+
+    void WorldRuntime::nurseryTap() {
+        update(sfs_.request("gs_player"));
+        if (egg_.empty()) {
+            openMenu("store");
+            return;
+        }
+        auto now = std::chrono::duration_cast<std::chrono::seconds>(
+                       std::chrono::system_clock::now().time_since_epoch())
+                       .count();
+        if (now >= eggHatches_)
+            openMenu("popup_hatch_monster");
+        else
+            notice_ = std::to_string(eggHatches_ - now) + "s";
+    }
+
+    void WorldRuntime::eggAction(const std::string& action) {
+        if (egg_.empty())
+            return;
+        if (action == "place") {
+            auto now = std::chrono::duration_cast<std::chrono::seconds>(
+                           std::chrono::system_clock::now().time_since_epoch())
+                           .count();
+            if (now < eggHatches_)
+                return;
+            placingEgg_ = true;
+            selected_ = egg_;
+            pendingMenu_ = "world";
+            return;
+        }
+        sfs::SFSObjectWrapper p;
+        p.put("user_egg_id", eggId_);
+        auto state = sfs_.request(action, p);
+        if (state.getBool("ok"))
+            pendingMenu_ = "world";
         update(state);
     }
-    void WorldRuntime::monsterAction(const std::string& action){
-        if(!selectedMonster_)return;
-        sfs::SFSObjectWrapper p;p.put("user_monster_id",int32_t(selectedMonster_));
-        update(sfs_.request(action,p));
+
+    void WorldRuntime::monsterAction(const std::string& action) {
+        if (!selectedMonster_)
+            return;
+        sfs::SFSObjectWrapper p;
+        p.put("user_monster_id", int32_t(selectedMonster_));
+        update(sfs_.request(action, p));
     }
 } // namespace game

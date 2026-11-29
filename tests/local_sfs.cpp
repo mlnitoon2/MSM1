@@ -19,23 +19,28 @@ int main() {
         auto initial = server.request("gs_player");
         check(initial.getBool("ok") && initial.getSFSArray("monsters")->size() == 0);
         sfs::SFSObjectWrapper p;
-        p.put("monster_id",int32_t(4)); // C
-        auto bought=server.request("gs_buy_egg",p);
-        check(bought.getBool("ok")&&bought.getInt("coins")==900);
-        auto egg=bought.getSFSObj("nursery");
+        p.put("monster_id", int32_t(4)); // C
+        auto bought = server.request("gs_buy_egg", p);
+        check(bought.getBool("ok") && bought.getInt("coins") == 900);
+        auto egg = bought.getSFSObj("nursery");
         check(bool(egg));
-        check(!server.request("gs_buy_egg",p).getBool("ok"));
-        p.put("user_egg_id",egg->getInt("user_egg_id"));
-        p.put("pos_x",int32_t(320));p.put("pos_y",int32_t(200));
-        check(!server.request("gs_hatch_egg",p).getBool("ok"));
-        check(server.request("gs_speed_up_hatching",p).getBool("ok"));
-        auto hatched=server.request("gs_hatch_egg",p);
-        check(hatched.getBool("ok")&&!hatched.getSFSObj("nursery"));
-        auto monster=std::get<std::shared_ptr<sfs::SFSObjectWrapper>>(hatched.getSFSArray("monsters")->at(0));
-        p.put("user_monster_id",monster->getInt("user_monster_id"));
-        p.put("pos_x",int32_t(350));check(server.request("gs_move_monster",p).getBool("ok"));
-        for(int i=0;i<4;++i)check(server.request("gs_feed_monster",p).getBool("ok"));
-        p.put("muted",true);check(server.request("gs_mute_monster",p).getBool("ok"));
+        check(!server.request("gs_buy_egg", p).getBool("ok"));
+        p.put("user_egg_id", egg->getInt("user_egg_id"));
+        p.put("pos_x", int32_t(320));
+        p.put("pos_y", int32_t(200));
+        check(!server.request("gs_hatch_egg", p).getBool("ok"));
+        check(server.request("gs_speed_up_hatching", p).getBool("ok"));
+        auto hatched = server.request("gs_hatch_egg", p);
+        check(hatched.getBool("ok") && !hatched.getSFSObj("nursery"));
+        auto monster = std::get<std::shared_ptr<sfs::SFSObjectWrapper>>(
+            hatched.getSFSArray("monsters")->at(0));
+        p.put("user_monster_id", monster->getInt("user_monster_id"));
+        p.put("pos_x", int32_t(350));
+        check(server.request("gs_move_monster", p).getBool("ok"));
+        for (int i = 0; i < 4; ++i)
+            check(server.request("gs_feed_monster", p).getBool("ok"));
+        p.put("muted", true);
+        check(server.request("gs_mute_monster", p).getBool("ok"));
     }
     {
         network::LocalSFS server(path, "second-local-session", {"C", "E"});
@@ -44,7 +49,8 @@ int main() {
         check(list && list->size() == 1);
         auto monster = std::get<std::shared_ptr<sfs::SFSObjectWrapper>>(list->at(0));
         check(monster->getString("type") == "C" && monster->getInt("pos_x") == 350);
-        check(monster->getInt("level")==2&&monster->getBool("muted")&&result.getInt("food")==80&&result.getInt("diamonds")==4);
+        check(monster->getInt("level") == 2 && monster->getBool("muted") &&
+              result.getInt("food") == 80 && result.getInt("diamonds") == 4);
     }
     std::filesystem::remove(path);
 }

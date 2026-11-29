@@ -42,7 +42,7 @@ namespace game::db {
         result.put("server_time", int64_t(std::chrono::duration_cast<std::chrono::seconds>(
                                               std::chrono::system_clock::now().time_since_epoch())
                                               .count()));
-        auto monsters = array(), islands = array(), structures = array(), items=array();
+        auto monsters = array(), islands = array(), structures = array(), items = array();
         for (const auto& item : std::filesystem::directory_iterator(root / "xml_bin")) {
             auto name = item.path().stem().string();
             if (item.path().extension() != ".bin")
@@ -51,16 +51,19 @@ namespace game::db {
                 auto row = object();
                 auto genes = upper(name.substr(8));
                 row->put("genes", genes);
-                int32_t id=0;
-                for(char c:genes)if(c>='A'&&c<='E')id|=1<<(c-'A');
-                row->put("monster_id",id);
-                row->put("name",localBalance::name(genes)?localBalance::name(genes):genes);
-                row->put("cost_coins",localBalance::eggCost(genes));
-                row->put("local_hatch_seconds",localBalance::hatchSeconds(genes));
-                auto item=object();
-                item->put("monster_id",id);item->put("genes",genes);
-                item->put("cost_coins",localBalance::eggCost(genes));
-                item->put("local_hatch_seconds",localBalance::hatchSeconds(genes));
+                int32_t id = 0;
+                for (char c : genes)
+                    if (c >= 'A' && c <= 'E')
+                        id |= 1 << (c - 'A');
+                row->put("monster_id", id);
+                row->put("name", localBalance::name(genes) ? localBalance::name(genes) : genes);
+                row->put("cost_coins", localBalance::eggCost(genes));
+                row->put("local_hatch_seconds", localBalance::hatchSeconds(genes));
+                auto item = object();
+                item->put("monster_id", id);
+                item->put("genes", genes);
+                item->put("cost_coins", localBalance::eggCost(genes));
+                item->put("local_hatch_seconds", localBalance::hatchSeconds(genes));
                 items->add(item);
                 row->put("graphic", graphic(name + ".bin", "Idle", "Store"));
                 monsters->add(row);
@@ -93,9 +96,9 @@ namespace game::db {
         result.put("monsters_data", monsters);
         result.put("islands_data", islands);
         result.put("structures_data", structures);
-        result.put("store_item_data",items);
-        for (const auto* table : {"level_data", "breedingcombo_data", "store_currency_data",
-                                  "store_group_data"})
+        result.put("store_item_data", items);
+        for (const auto* table :
+             {"level_data", "breedingcombo_data", "store_currency_data", "store_group_data"})
             result.put(table, array()); // original keys, unknown production rows
         return result;
     }

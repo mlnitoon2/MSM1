@@ -176,9 +176,9 @@ namespace network {
         struct Monster {
             int32_t id, x, y;
             std::string type;
-            int32_t level=1, feeds=0;
-            int64_t collected=0;
-            bool muted=false;
+            int32_t level = 1, feeds = 0;
+            int64_t collected = 0;
+            bool muted = false;
         };
 
         struct World {
@@ -188,31 +188,45 @@ namespace network {
             SFSObjectWrapper libraries;
             std::set<std::pair<int, int>> placement;
             int32_t nextId = 1;
-            int32_t coins=game::localBalance::startingCoins, diamonds=game::localBalance::startingDiamonds,
-                    food=game::localBalance::startingFood, xp=0, eggId=0;
+            int32_t coins = game::localBalance::startingCoins,
+                    diamonds = game::localBalance::startingDiamonds,
+                    food = game::localBalance::startingFood, xp = 0, eggId = 0;
             std::string egg;
-            int64_t laid=0,hatches=0;
-            static int64_t now(){
+            int64_t laid = 0, hatches = 0;
+
+            static int64_t now() {
                 return std::chrono::duration_cast<std::chrono::seconds>(
-                    std::chrono::system_clock::now().time_since_epoch()).count();
+                           std::chrono::system_clock::now().time_since_epoch())
+                    .count();
             }
+
             int32_t monsterId(const std::string& type) const {
-                auto list=libraries.getSFSArray("monsters_data");
-                if(list)for(const auto& v:list->values){
-                    auto row=std::get<std::shared_ptr<SFSObjectWrapper>>(v);
-                    if(row->getString("genes")==type)return row->getInt("monster_id");
-                }
-                int id=0;for(char c:type)if(c>='A'&&c<='E')id|=1<<(c-'A');
+                auto list = libraries.getSFSArray("monsters_data");
+                if (list)
+                    for (const auto& v : list->values) {
+                        auto row = std::get<std::shared_ptr<SFSObjectWrapper>>(v);
+                        if (row->getString("genes") == type)
+                            return row->getInt("monster_id");
+                    }
+                int id = 0;
+                for (char c : type)
+                    if (c >= 'A' && c <= 'E')
+                        id |= 1 << (c - 'A');
                 return id;
             }
-            std::string fromId(int id)const{
-                for(const auto& type:catalog)if(monsterId(type)==id)return type;
+
+            std::string fromId(int id) const {
+                for (const auto& type : catalog)
+                    if (monsterId(type) == id)
+                        return type;
                 return {};
             }
-            int32_t accrued(const Monster& m)const{
-                auto seconds=std::clamp<int64_t>(now()-m.collected,0,86400);
-                return int32_t(std::min<int64_t>(game::localBalance::coinCapacity(m.level),
-                                seconds*game::localBalance::coinRate(m.level)/60));
+
+            int32_t accrued(const Monster& m) const {
+                auto seconds = std::clamp<int64_t>(now() - m.collected, 0, 86400);
+                return int32_t(
+                    std::min<int64_t>(game::localBalance::coinCapacity(m.level),
+                                      seconds * game::localBalance::coinRate(m.level) / 60));
             }
 
             World(std::filesystem::path file, std::set<std::string> allowed, SFSObjectWrapper db,
@@ -226,15 +240,19 @@ namespace network {
                 std::ifstream in(path, std::ios::binary);
                 Bytes data((std::istreambuf_iterator<char>(in)), {});
                 auto object = decodeObject(data);
-                coins=object.getInt("coins",coins);diamonds=object.getInt("diamonds",diamonds);
-                food=object.getInt("food",food);xp=object.getInt("xp",0);
-                nextId=std::clamp(object.getInt("next_id",1),1,1000000);
-                if(auto e=object.getSFSObj("nursery")){
-                    egg=e->getString("type");eggId=e->getInt("user_egg_id");
-                    laid=e->getLong("laid_on");hatches=e->getLong("hatches_on");
-                    if(!catalog.count(egg)||eggId<1||laid<0||hatches<laid)
+                coins = object.getInt("coins", coins);
+                diamonds = object.getInt("diamonds", diamonds);
+                food = object.getInt("food", food);
+                xp = object.getInt("xp", 0);
+                nextId = std::clamp(object.getInt("next_id", 1), 1, 1000000);
+                if (auto e = object.getSFSObj("nursery")) {
+                    egg = e->getString("type");
+                    eggId = e->getInt("user_egg_id");
+                    laid = e->getLong("laid_on");
+                    hatches = e->getLong("hatches_on");
+                    if (!catalog.count(egg) || eggId < 1 || laid < 0 || hatches < laid)
                         throw std::runtime_error("Invalid saved nursery");
-                    nextId=std::max(nextId,eggId+1);
+                    nextId = std::max(nextId, eggId + 1);
                 }
                 auto list = object.getSFSArray("monsters");
                 if (!list || list->size() > 32)
@@ -270,10 +288,10 @@ namespace network {
                     }
                     if (!valid(m.x, m.y, -1))
                         throw std::runtime_error("Invalid local monster position");
-                    m.level=std::clamp(p.getInt("level",1),1,15);
-                    m.feeds=std::clamp(p.getInt("feeds",0),0,3);
-                    m.collected=p.getLong("collected_on",now());
-                    m.muted=p.getBool("muted");
+                    m.level = std::clamp(p.getInt("level", 1), 1, 15);
+                    m.feeds = std::clamp(p.getInt("feeds", 0), 0, 3);
+                    m.collected = p.getLong("collected_on", now());
+                    m.muted = p.getBool("muted");
                     monsters.push_back(m);
                     nextId = std::max(nextId, m.id + 1);
                 }
@@ -297,14 +315,21 @@ namespace network {
                 p.put("user_id", int32_t(1));
                 p.put("bbb_id", "1");
                 p.put("island_id", int32_t(1));
-                p.put("coins",coins);p.put("diamonds",diamonds);p.put("food",food);p.put("xp",xp);
-                p.put("level",int32_t(1+xp/100));p.put("next_id",nextId);
-                p.put("server_time",now());
-                if(!egg.empty()){
-                    auto e=std::make_shared<SFSObjectWrapper>();
-                    e->put("type",egg);e->put("monster_id",monsterId(egg));
-                    e->put("user_egg_id",eggId);e->put("laid_on",laid);e->put("hatches_on",hatches);
-                    p.put("nursery",e);
+                p.put("coins", coins);
+                p.put("diamonds", diamonds);
+                p.put("food", food);
+                p.put("xp", xp);
+                p.put("level", int32_t(1 + xp / 100));
+                p.put("next_id", nextId);
+                p.put("server_time", now());
+                if (!egg.empty()) {
+                    auto e = std::make_shared<SFSObjectWrapper>();
+                    e->put("type", egg);
+                    e->put("monster_id", monsterId(egg));
+                    e->put("user_egg_id", eggId);
+                    e->put("laid_on", laid);
+                    e->put("hatches_on", hatches);
+                    p.put("nursery", e);
                 }
                 auto list = std::make_shared<SFSArrayWrapper>();
                 for (const auto& m : monsters) {
@@ -313,10 +338,12 @@ namespace network {
                     item->put("type", m.type);
                     item->put("pos_x", m.x);
                     item->put("pos_y", m.y);
-                    item->put("monster_id",monsterId(m.type));
-                    item->put("level",m.level);item->put("feeds",m.feeds);
-                    item->put("collected_on",m.collected);item->put("collected_coins",accrued(m));
-                    item->put("muted",m.muted);
+                    item->put("monster_id", monsterId(m.type));
+                    item->put("level", m.level);
+                    item->put("feeds", m.feeds);
+                    item->put("collected_on", m.collected);
+                    item->put("collected_coins", accrued(m));
+                    item->put("muted", m.muted);
                     list->add(item);
                 }
                 p.put("monsters", list);
@@ -357,53 +384,96 @@ namespace network {
                     return state();
                 const int32_t x = p.getInt("pos_x", -1), y = p.getInt("pos_y", -1);
                 auto previous = monsters;
-                auto oldNext = nextId, oldCoins=coins,oldDiamonds=diamonds,oldFood=food,
-                     oldXp=xp,oldEggId=eggId;
-                auto oldEgg=egg;auto oldLaid=laid,oldHatches=hatches;
-                auto id=p.getInt("user_monster_id",-1);
-                auto m=std::find_if(monsters.begin(),monsters.end(),[&](const auto& v){return v.id==id;});
-                if(cmd=="gs_buy_egg"){
-                    auto type=fromId(p.getInt("monster_id",-1));
-                    if(type.empty()||!egg.empty()||monsters.size()>=32)return error("Cannot buy egg");
-                    auto cost=game::localBalance::eggCost(type);
-                    if(coins<cost)return error("Not enough coins");
-                    coins-=cost;egg=type;eggId=nextId++;laid=now();
-                    hatches=laid+game::localBalance::hatchSeconds(type);
-                }else if(cmd=="gs_speed_up_hatching"){
-                    if(egg.empty()||p.getInt("user_egg_id")!=eggId||now()>=hatches||diamonds<1)
+                auto oldNext = nextId, oldCoins = coins, oldDiamonds = diamonds, oldFood = food,
+                     oldXp = xp, oldEggId = eggId;
+                auto oldEgg = egg;
+                auto oldLaid = laid, oldHatches = hatches;
+                auto id = p.getInt("user_monster_id", -1);
+                auto m = std::find_if(monsters.begin(), monsters.end(),
+                                      [&](const auto& v) { return v.id == id; });
+                if (cmd == "gs_buy_egg") {
+                    auto type = fromId(p.getInt("monster_id", -1));
+                    if (type.empty() || !egg.empty() || monsters.size() >= 32)
+                        return error("Cannot buy egg");
+                    auto cost = game::localBalance::eggCost(type);
+                    if (coins < cost)
+                        return error("Not enough coins");
+                    coins -= cost;
+                    egg = type;
+                    eggId = nextId++;
+                    laid = now();
+                    hatches = laid + game::localBalance::hatchSeconds(type);
+                } else if (cmd == "gs_speed_up_hatching") {
+                    if (egg.empty() || p.getInt("user_egg_id") != eggId || now() >= hatches ||
+                        diamonds < 1)
                         return error("Cannot speed up egg");
-                    --diamonds;hatches=now();
-                }else if(cmd=="gs_hatch_egg"){
-                    if(egg.empty()||p.getInt("user_egg_id")!=eggId||now()<hatches||
-                       monsters.size()>=32||!valid(x,y,-1))return error("Egg or placement not ready");
-                    monsters.push_back({nextId++,x,y,egg,1,0,now(),false});
-                    egg.clear();eggId=0;laid=hatches=0;xp+=20;
-                }else if(cmd=="gs_sell_egg"){
-                    if(egg.empty()||p.getInt("user_egg_id")!=eggId||now()<hatches)return error("Egg not ready");
-                    coins+=game::localBalance::eggCost(egg)/2;egg.clear();eggId=0;laid=hatches=0;
-                }else if(cmd=="gs_move_monster"){
-                    if(m==monsters.end()||!valid(x,y,id))return error("Invalid monster move");
-                    m->x=x;m->y=y;
-                }else if(cmd=="gs_collect_monster"){
-                    if(m==monsters.end())return error("Unknown monster");
-                    auto value=accrued(*m);if(value==0)return state();
-                    coins+=value;m->collected=now();
-                }else if(cmd=="gs_feed_monster"){
-                    if(m==monsters.end()||m->level>=15)return error("Cannot feed monster");
-                    auto cost=game::localBalance::feedCost(m->level);
-                    if(food<cost)return error("Not enough food");
-                    food-=cost;xp+=1;
-                    if(++m->feeds==4){m->feeds=0;++m->level;}
-                }else if(cmd=="gs_mute_monster"){
-                    if(m==monsters.end())return error("Unknown monster");
-                    m->muted=p.getBool("muted");
-                }else if(cmd=="gs_sell_monster"){
-                    if(m==monsters.end())return error("Unknown monster");
-                    coins+=game::localBalance::eggCost(m->type)/2;monsters.erase(m);
-                }else return error("Unsupported local extension");
-                try{save();}catch(...){
-                    monsters=std::move(previous);nextId=oldNext;coins=oldCoins;diamonds=oldDiamonds;
-                    food=oldFood;xp=oldXp;eggId=oldEggId;egg=std::move(oldEgg);laid=oldLaid;hatches=oldHatches;
+                    --diamonds;
+                    hatches = now();
+                } else if (cmd == "gs_hatch_egg") {
+                    if (egg.empty() || p.getInt("user_egg_id") != eggId || now() < hatches ||
+                        monsters.size() >= 32 || !valid(x, y, -1))
+                        return error("Egg or placement not ready");
+                    monsters.push_back({nextId++, x, y, egg, 1, 0, now(), false});
+                    egg.clear();
+                    eggId = 0;
+                    laid = hatches = 0;
+                    xp += 20;
+                } else if (cmd == "gs_sell_egg") {
+                    if (egg.empty() || p.getInt("user_egg_id") != eggId || now() < hatches)
+                        return error("Egg not ready");
+                    coins += game::localBalance::eggCost(egg) / 2;
+                    egg.clear();
+                    eggId = 0;
+                    laid = hatches = 0;
+                } else if (cmd == "gs_move_monster") {
+                    if (m == monsters.end() || !valid(x, y, id))
+                        return error("Invalid monster move");
+                    m->x = x;
+                    m->y = y;
+                } else if (cmd == "gs_collect_monster") {
+                    if (m == monsters.end())
+                        return error("Unknown monster");
+                    auto value = accrued(*m);
+                    if (value == 0)
+                        return state();
+                    coins += value;
+                    m->collected = now();
+                } else if (cmd == "gs_feed_monster") {
+                    if (m == monsters.end() || m->level >= 15)
+                        return error("Cannot feed monster");
+                    auto cost = game::localBalance::feedCost(m->level);
+                    if (food < cost)
+                        return error("Not enough food");
+                    food -= cost;
+                    xp += 1;
+                    if (++m->feeds == 4) {
+                        m->feeds = 0;
+                        ++m->level;
+                    }
+                } else if (cmd == "gs_mute_monster") {
+                    if (m == monsters.end())
+                        return error("Unknown monster");
+                    m->muted = p.getBool("muted");
+                } else if (cmd == "gs_sell_monster") {
+                    if (m == monsters.end())
+                        return error("Unknown monster");
+                    coins += game::localBalance::eggCost(m->type) / 2;
+                    monsters.erase(m);
+                } else
+                    return error("Unsupported local extension");
+                try {
+                    save();
+                } catch (...) {
+                    monsters = std::move(previous);
+                    nextId = oldNext;
+                    coins = oldCoins;
+                    diamonds = oldDiamonds;
+                    food = oldFood;
+                    xp = oldXp;
+                    eggId = oldEggId;
+                    egg = std::move(oldEgg);
+                    laid = oldLaid;
+                    hatches = oldHatches;
                     return error("Cannot save local world");
                 }
                 return state();

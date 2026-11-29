@@ -31,10 +31,11 @@ int main(int argc, char** argv) {
     auto point = game.world().firstPlacement();
     game.world().selectMarketMonster("C");
     game.world().purchaseSelectedEgg();
-    if(game.world().nurseryEgg()!="C"||game.world().coins()!=900)throw std::runtime_error("Market purchase failed");
+    if (game.world().nurseryEgg() != "C" || game.world().coins() != 900)
+        throw std::runtime_error("Market purchase failed");
     game.world().nurseryAction("gs_speed_up_hatching");
     game.world().nurseryAction("place");
-    game.tick(1.f/60);
+    game.tick(1.f / 60);
     game.world().touch(0, point.first, point.second);
     game.world().touch(2, point.first, point.second);
     if (game.world().monsterCount() != 1)

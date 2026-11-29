@@ -30,13 +30,31 @@ namespace game {
 
         std::string takeNotice();
         void back();
-        const std::string& activeMenu()const{return popupName_;}
-        const std::string& nurseryEgg()const{return egg_;}
-        int coins()const{return coins_;}
+
+        const std::string& activeMenu() const {
+            return popupName_;
+        }
+
+        const std::string& nurseryEgg() const {
+            return egg_;
+        }
+
+        int coins() const {
+            return coins_;
+        }
+
         // Native command entry points also used by regression tests.
-        void selectMarketMonster(const std::string& type){selectStoreItem(type);}
-        void purchaseSelectedEgg(){buyEgg();}
-        void nurseryAction(const std::string& action){eggAction(action);}
+        void selectMarketMonster(const std::string& type) {
+            selectStoreItem(type);
+        }
+
+        void purchaseSelectedEgg() {
+            buyEgg();
+        }
+
+        void nurseryAction(const std::string& action) {
+            eggAction(action);
+        }
 
         size_t tileCount() const {
             return grid_.count();
@@ -54,8 +72,8 @@ namespace game {
         struct Monster {
             int id, x, y;
             std::string type;
-            int level=1, coins=0;
-            bool muted=false;
+            int level = 1, coins = 0;
+            bool muted = false;
             std::shared_ptr<const sys::res::ResourceAEAnim> resource;
             std::unique_ptr<sys::gfx::AEAnim> animation;
         };
@@ -78,17 +96,18 @@ namespace game {
         std::string popupName_, pendingMenu_;
         bool viewMode_ = false;
         int contextTouch_ = -1;
-        int coins_=0,diamonds_=0,food_=0,level_=1,xp_=0,eggId_=0,selectedMonster_=0;
-        int64_t eggHatches_=0;
-        std::string egg_,storeSelection_;
-        bool placingEgg_=false;
+        int coins_ = 0, diamonds_ = 0, food_ = 0, level_ = 1, xp_ = 0, eggId_ = 0,
+            selectedMonster_ = 0;
+        int64_t eggHatches_ = 0;
+        std::string egg_, storeSelection_;
+        bool placingEgg_ = false;
         std::shared_ptr<const sys::res::ResourceAEAnim> nurseryResource_;
         std::unique_ptr<sys::gfx::AEAnim> nursery_;
         std::string nurseryClip_;
-        std::pair<int,int> nurseryPos_{};
-        std::map<unsigned,std::string> storeCards_;
-        float marketScroll_=0,marketTouchX_=0,marketStart_=0;
-        bool marketDrag_=false;
+        std::pair<int, int> nurseryPos_{};
+        std::map<unsigned, std::string> storeCards_;
+        float marketScroll_ = 0, marketTouchX_ = 0, marketStart_ = 0;
+        bool marketDrag_ = false;
         void populateMarket(sys::menu_redux::MenuRuntime& menu);
         void layoutMarket(sys::menu_redux::MenuRuntime& menu);
         void selectStoreItem(const std::string& type);
@@ -97,8 +116,9 @@ namespace game {
         void nurseryTap();
         void eggAction(const std::string& action);
         void monsterAction(const std::string& action);
-        void submitNursery(sys::gfx::GfxManager&,const sys::gfx::Matrix&,float);
-        void setText(sys::menu_redux::MenuRuntime&,unsigned,const std::string&,const std::string&);
+        void submitNursery(sys::gfx::GfxManager&, const sys::gfx::Matrix&, float);
+        void setText(sys::menu_redux::MenuRuntime&, unsigned, const std::string&,
+                     const std::string&);
         void updateNursery();
         int monsterId(const std::string&) const;
         std::map<int, Monster> monsters_;
