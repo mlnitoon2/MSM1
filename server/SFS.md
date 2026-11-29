@@ -41,3 +41,15 @@ local placement area, distance from existing monsters and a 32-monster
 limit. World state is written to app-private storage as an SFSObject
 with a same-directory replacement. No external multiplayer service,
 purchases, production credentials, or original server access.
+
+## Pass 9 libraries
+
+The original extension command `libs` is checked at ARM 0x179120. Local
+request includes `last_updated` (64-bit long) and `client_version`. The
+response includes server_time, last_updated, monsters_data, islands_data,
+structures_data, level_data, breedingcombo_data, store_currency_data,
+store_group_data, store_item_data. Asset-derived tables are populated;
+unknown original level/breeding/store rows remain empty. The exact
+original response nesting and field types are incomplete. The local
+client fetches these over SFS before gs_player, and derives the island
+catalog from that response. Placement now checks original grid cells.

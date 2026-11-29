@@ -8,7 +8,7 @@ The native startup path decodes the original resource manifests, preloads the si
 
 ## Local authentication
 
-The APK starts an embedded loopback authentication server automatically. No PC server is required. See [authentication format](server/README.md). After local anonymous authentication, an embedded native SFS2X wire service loads a persistent local Plant Island, with an asset-derived monster catalog, placement/moving, camera controls and MIDI-triggered sample playback. This is an early local gameplay subset, not the complete original server. See [SFS notes](server/SFS.md).
+The APK starts an embedded loopback authentication server automatically. No PC server is required. See [authentication format](server/README.md). After local anonymous authentication, an embedded native SFS2X wire service loads a persistent local Plant Island, with an SFS library requests, original island tiles, camera controls and MIDI-triggered sample playback. This is an early local gameplay subset, not the complete original server. See [SFS notes](server/SFS.md).
 
 ## Build
 

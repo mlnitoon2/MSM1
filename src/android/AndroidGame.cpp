@@ -165,3 +165,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_bigbluebubble_msm1_MSMActivity_native
         report(env, e);
     }
 }
+
+extern "C" JNIEXPORT void JNICALL Java_com_bigbluebubble_msm1_MSMActivity_nativeBack(JNIEnv* env,jclass){
+    try{if(runtime)runtime->world().back();}catch(const std::exception& e){report(env,e);}
+}

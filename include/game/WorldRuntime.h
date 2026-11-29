@@ -2,6 +2,10 @@
 #include "game/IslandAnimation.h"
 #include "game/LocalSFS.h"
 #include "game/MidiSong.h"
+#include "game/TileGrid.h"
+#include "game/ContextBarData.h"
+#include "game/Database.h"
+#include "sys/localization/LocalizationManager.h"
 #include "sys/menu_redux/MenuRuntime.h"
 #include <map>
 
@@ -25,6 +29,10 @@ namespace game {
         }
 
         std::string takeNotice();
+        void back();
+        size_t tileCount()const{return grid_.count();}
+        size_t contextCount()const{return context_.buttons.size();}
+        std::pair<int,int> firstPlacement()const{return *grid_.placementPixels().begin();}
 
       private:
         struct Monster {
@@ -37,11 +45,21 @@ namespace game {
         sys::res::ResourceManager& resources_;
         std::filesystem::path root_;
         MidiSong song_;
+        TileGrid grid_;
+        sfs::SFSObjectWrapper libraries_;
         std::set<std::string> catalog_;
         network::LocalSFS sfs_;
         IslandAnimation island_;
         sys::gfx::AnimationRenderer renderer_;
         sys::menu_redux::MenuRuntime hud_;
+        sys::localization::LocalizationManager strings_;
+        ContextBarData context_;
+        std::shared_ptr<sys::res::ResourceSpriteSheet> buttons_;
+        std::shared_ptr<sys::gfx::Image> buttonImage_;
+        std::unique_ptr<sys::menu_redux::MenuRuntime> popup_;
+        std::string popupName_,pendingMenu_;
+        bool viewMode_=false;
+        int contextTouch_=-1;
         std::map<int, Monster> monsters_;
         std::vector<std::string> audio_;
         std::string selected_, notice_;
@@ -53,5 +71,9 @@ namespace game {
         void clampCamera();
         void initHud();
         void cue(const MidiNote& note);
+        void openMenu(const std::string& name);
+        void initMenu(sys::menu_redux::MenuRuntime& menu,const std::string& name);
+        void submitContext(sys::gfx::GfxManager& manager);
+        int contextHit(float x,float y)const;
     };
 } // namespace game

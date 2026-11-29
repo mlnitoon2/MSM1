@@ -10,7 +10,9 @@ namespace network {
     class LocalSFS {
       public:
         LocalSFS(const std::filesystem::path& save, std::string session,
-                 std::set<std::string> catalog);
+                 std::set<std::string> catalog,
+                 sfs::SFSObjectWrapper libraries = {},
+                 std::set<std::pair<int,int>> placement = {});
         ~LocalSFS();
         LocalSFS(const LocalSFS&) = delete;
         LocalSFS& operator=(const LocalSFS&) = delete;

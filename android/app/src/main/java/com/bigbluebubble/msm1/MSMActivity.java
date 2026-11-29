@@ -31,6 +31,7 @@ public final class MSMActivity extends Activity {
     private static native void nativeSelectMonster(String type);
     private static native void nativeZoom(float factor);
     private static native void nativeTouch(int phase, float x, float y);
+    private static native void nativeBack();
     private File originalRoot;
     private final java.util.Set<android.media.MediaPlayer> voices = new java.util.HashSet<>();
     private LocalAuthServer authServer;
@@ -238,40 +239,12 @@ public final class MSMActivity extends Activity {
     }
 
     private void showIsland() {
-        android.widget.FrameLayout frame = new android.widget.FrameLayout(this);
-        frame.addView(islandView, new android.widget.FrameLayout.LayoutParams(-1, -1));
-        android.widget.LinearLayout controls = new android.widget.LinearLayout(this);
-        controls.setGravity(Gravity.CENTER);
-        android.widget.Button market = new android.widget.Button(this);
-        market.setText("Place monster");
-        market.setOnClickListener(v -> {
-            String[] choices = nativeCatalog().split("\n");
-            new android.app.AlertDialog.Builder(this)
-                .setTitle("Local monster catalog")
-                .setItems(choices,
-                    (dialog, index) -> {
-                        nativeSelectMonster(choices[index]);
-                        android.widget.Toast
-                            .makeText(this, "Tap an open spot to place " + choices[index],
-                                android.widget.Toast.LENGTH_SHORT)
-                            .show();
-                    })
-                .setNegativeButton("Cancel", (dialog, which) -> nativeSelectMonster(""))
-                .show();
-        });
-        android.widget.Button minus = new android.widget.Button(this);
-        minus.setText("−");
-        minus.setOnClickListener(v -> nativeZoom(1f / 1.25f));
-        android.widget.Button plus = new android.widget.Button(this);
-        plus.setText("+");
-        plus.setOnClickListener(v -> nativeZoom(1.25f));
-        controls.addView(market);
-        controls.addView(minus);
-        controls.addView(plus);
-        android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(
-            -2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-        frame.addView(controls, lp);
-        setContentView(frame);
+        setContentView(islandView);
+    }
+
+    @Override
+    public void onBackPressed() {
+        if(authenticated)nativeBack();else super.onBackPressed();
     }
 
     private void playCue(String cue) {
@@ -313,12 +286,30 @@ public final class MSMActivity extends Activity {
             640, 320, android.graphics.Bitmap.Config.ARGB_8888);
         final android.graphics.Paint paint = new android.graphics.Paint(3);
 
+        private boolean pinch;
+        private final android.view.ScaleGestureDetector scaling;
         IslandView() {
             super(MSMActivity.this);
+            scaling=new android.view.ScaleGestureDetector(MSMActivity.this,
+                new android.view.ScaleGestureDetector.SimpleOnScaleGestureListener(){
+                    @Override public boolean onScale(android.view.ScaleGestureDetector d){
+                        nativeZoom(d.getScaleFactor());return true;
+                    }
+                });
         }
 
         @Override
         public boolean onTouchEvent(android.view.MotionEvent event) {
+            scaling.onTouchEvent(event);
+            if(event.getPointerCount()>1){
+                if(!pinch){nativeTouch(3,0,0);pinch=true;}
+                return true;
+            }
+            if(pinch){
+                if(event.getActionMasked()==android.view.MotionEvent.ACTION_UP||
+                   event.getActionMasked()==android.view.MotionEvent.ACTION_CANCEL)pinch=false;
+                return true;
+            }
             float scale = Math.min(getWidth() / 640f, getHeight() / 320f);
             if (scale <= 0)
                 return false;
