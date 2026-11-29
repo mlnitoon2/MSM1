@@ -10,6 +10,7 @@ namespace game {
             const char* file;
             const char* composition;
         };
+
         const IslandDefinition& definition(unsigned island) {
             static constexpr std::array<IslandDefinition, 3> islands{{
                 {"island01.bin", "island01_loop01"},
@@ -20,7 +21,8 @@ namespace game {
                 throw std::out_of_range("Unknown original island");
             return islands[island - 1];
         }
-    }
+    } // namespace
+
     IslandAnimation::IslandAnimation(sys::res::ResourceManager& resources,
                                      const std::filesystem::path& root, unsigned island)
         : resource_(LoaderAEAnim::load(resources, root, definition(island).file)),
@@ -28,13 +30,14 @@ namespace game {
         animation_.setAnimation(definition(island).composition);
         // No forced looping: use the original composition's loop_offset.
     }
+
     void IslandAnimation::tick(float dt) {
         if (!std::isfinite(dt) || dt < 0)
             throw std::invalid_argument("Invalid island animation timestep");
         animation_.tick(dt);
     }
-    int IslandAnimation::submit(sys::gfx::GfxManager& manager,
-                                const sys::gfx::Matrix& transform) {
+
+    int IslandAnimation::submit(sys::gfx::GfxManager& manager, const sys::gfx::Matrix& transform) {
         return renderer_.submit(manager, animation_, transform);
     }
-}
+} // namespace game

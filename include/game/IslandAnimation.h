@@ -7,17 +7,22 @@ namespace game {
     // original compositions; this is not a recovered native class layout.
     class IslandAnimation {
       public:
-        IslandAnimation(sys::res::ResourceManager& resources,
-                        const std::filesystem::path& root, unsigned island);
+        IslandAnimation(sys::res::ResourceManager& resources, const std::filesystem::path& root,
+                        unsigned island);
         void tick(float dt);
-        int submit(sys::gfx::GfxManager& manager,
-                   const sys::gfx::Matrix& transform = {});
-        const sys::gfx::AEAnim& animation() const { return animation_; }
-        const sys::res::ResourceAEAnim& resource() const { return *resource_; }
+        int submit(sys::gfx::GfxManager& manager, const sys::gfx::Matrix& transform = {});
+
+        const sys::gfx::AEAnim& animation() const {
+            return animation_;
+        }
+
+        const sys::res::ResourceAEAnim& resource() const {
+            return *resource_;
+        }
 
       private:
         std::shared_ptr<const sys::res::ResourceAEAnim> resource_;
         sys::gfx::AEAnim animation_;
         sys::gfx::AnimationRenderer renderer_;
     };
-}
+} // namespace game

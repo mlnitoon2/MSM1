@@ -35,8 +35,7 @@ int main(int argc, char** argv) {
     check(monster->comps.size() == 7 && monster->find("Idle") && monster->find("Store"),
           "Missing original monster animations");
     auto castle = game::LoaderAEAnim::load(resources, root, "structure_castle_05.bin");
-    check(castle->images.size() == 1 && castle->images[0].id == 4,
-          "Source metadata id was lost");
+    check(castle->images.size() == 1 && castle->images[0].id == 4, "Source metadata id was lost");
     check(castle->comps[0].layers[0].imageIndex() == 0, "Source index must not use metadata id");
 
     const std::array<std::size_t, 3> layerCounts{{45, 28, 43}};
@@ -57,8 +56,7 @@ int main(int argc, char** argv) {
         if (item.path().extension() != ".bin")
             continue;
         try {
-            auto decoded =
-                sys::res::ResourceAEAnim::Create(item.path(), sys::res::AEFormat::Rev1);
+            auto decoded = sys::res::ResourceAEAnim::Create(item.path(), sys::res::AEFormat::Rev1);
             if (!decoded.comps.empty()) {
                 ++count;
                 compositions += decoded.comps.size();
@@ -66,9 +64,9 @@ int main(int argc, char** argv) {
                     for (const auto& layer : comp.layers)
                         for (const auto& frame : layer.frames) {
                             ++frames;
-                            trailingFieldsMatch &= frame.unk1.flag == -1 &&
-                                frame.unk1.x == 0 && frame.unk1.y == 0 &&
-                                frame.unk2.flag == 1 && frame.unk2.value == 0;
+                            trailingFieldsMatch &= frame.unk1.flag == -1 && frame.unk1.x == 0 &&
+                                                   frame.unk1.y == 0 && frame.unk2.flag == 1 &&
+                                                   frame.unk2.value == 0;
                         }
             }
         } catch (const std::runtime_error&) {
