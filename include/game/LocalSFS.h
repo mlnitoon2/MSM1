@@ -16,8 +16,9 @@ namespace network {
         LocalSFS& operator=(const LocalSFS&) = delete;
         sfs::SFSObjectWrapper request(const std::string& command,
                                       const sfs::SFSObjectWrapper& params = {});
+
       private:
         struct Impl;
         std::unique_ptr<Impl> impl_;
     };
-}
+} // namespace network
