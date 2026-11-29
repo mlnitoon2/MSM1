@@ -6,6 +6,10 @@ Native source reconstruction of the early iOS version of My Singing Monsters usi
 
 The native startup path decodes the original resource manifests, preloads the six game textures and decodes Rev 1 AE animation resources and their sprite-sheet dependencies. Android presents the loading artwork, progress mask and original loading music. It does not yet implement the full original login, loading sequence, islands, monster behavior, MIDI playback or multiplayer.
 
+## Local authentication
+
+The APK starts an embedded loopback authentication server automatically. No PC server is required. See [authentication format](server/README.md). After local anonymous authentication, the game displays a native Plant Island animation preview; SmartFox gameplay login and island interactions are still unfinished.
+
 ## Build
 
 The Android GitHub Actions workflow builds an ARM64 APK using NDK r28 and uploads it as the **MSM1-APK** artifact. Successful main-branch builds automatically commit the verified APK to the repository root as [MSM1.apk](MSM1.apk). See [Actions](../../actions) and [build instructions](docs/BUILDING.md).

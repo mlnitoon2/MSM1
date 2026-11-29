@@ -4,7 +4,7 @@
 #include <stdexcept>
 
 namespace {
-    std::unique_ptr<msm::Game> game;
+    std::unique_ptr<msm::Game> runtime;
 
     std::string string(JNIEnv* env, jstring value) {
         if (!value)
@@ -26,8 +26,8 @@ namespace {
 extern "C" JNIEXPORT void JNICALL Java_com_bigbluebubble_msm1_MSMActivity_nativeStart(
     JNIEnv* env, jclass, jstring assets, jstring saves) {
     try {
-        game.reset();
-        game = std::make_unique<msm::Game>(string(env, assets), string(env, saves));
+        runtime.reset();
+        runtime = std::make_unique<msm::Game>(string(env, assets), string(env, saves));
     } catch (const std::exception& e) {
         report(env, e);
     }
@@ -36,8 +36,8 @@ extern "C" JNIEXPORT void JNICALL Java_com_bigbluebubble_msm1_MSMActivity_native
 extern "C" JNIEXPORT void JNICALL
 Java_com_bigbluebubble_msm1_MSMActivity_nativeResize(JNIEnv* env, jclass, jint width, jint height) {
     try {
-        if (game)
-            game->resize(width, height);
+        if (runtime)
+            runtime->resize(width, height);
     } catch (const std::exception& e) {
         report(env, e);
     }
@@ -47,8 +47,8 @@ extern "C" JNIEXPORT void JNICALL Java_com_bigbluebubble_msm1_MSMActivity_native
                                                                                      jclass,
                                                                                      jfloat dt) {
     try {
-        if (game)
-            game->tick(dt);
+        if (runtime)
+            runtime->tick(dt);
     } catch (const std::exception& e) {
         report(env, e);
     }
@@ -56,22 +56,52 @@ extern "C" JNIEXPORT void JNICALL Java_com_bigbluebubble_msm1_MSMActivity_native
 
 extern "C" JNIEXPORT void JNICALL Java_com_bigbluebubble_msm1_MSMActivity_nativePause(JNIEnv*,
                                                                                       jclass) {
-    if (game)
-        game->pause();
+    if (runtime)
+        runtime->pause();
 }
 
 extern "C" JNIEXPORT void JNICALL Java_com_bigbluebubble_msm1_MSMActivity_nativeResume(JNIEnv*,
                                                                                        jclass) {
-    if (game)
-        game->resume();
+    if (runtime)
+        runtime->resume();
 }
 
 extern "C" JNIEXPORT void JNICALL Java_com_bigbluebubble_msm1_MSMActivity_nativeStop(JNIEnv*,
                                                                                      jclass) {
-    game.reset();
+    runtime.reset();
 }
 
 extern "C" JNIEXPORT jfloat JNICALL
 Java_com_bigbluebubble_msm1_MSMActivity_nativeLoadingProgress(JNIEnv*, jclass) {
-    return game ? game->loadingProgress() : 0.f;
+    return runtime ? runtime->loadingProgress() : 0.f;
+}
+
+extern "C" JNIEXPORT void JNICALL Java_com_bigbluebubble_msm1_MSMActivity_nativeAuthComplete(
+    JNIEnv* env, jclass, jstring id, jstring session) {
+    try {
+        if (!runtime)
+            throw std::runtime_error("Game not started");
+        runtime->authComplete(string(env, id), string(env, session));
+    } catch (const std::exception& e) {
+        report(env, e);
+    }
+}
+
+extern "C" JNIEXPORT void JNICALL Java_com_bigbluebubble_msm1_MSMActivity_nativeRenderIsland(
+    JNIEnv* env, jclass, jintArray target) {
+    try {
+        if (!runtime || !target)
+            throw std::runtime_error("Missing island render target");
+        const auto& image = runtime->renderIsland();
+        if (env->GetArrayLength(target) != static_cast<jsize>(image.pixels.size()))
+            throw std::runtime_error("Wrong island render target size");
+        std::vector<jint> pixels;
+        pixels.reserve(image.pixels.size());
+        for (const auto& c : image.pixels)
+            pixels.push_back(static_cast<jint>((uint32_t(c.a) << 24) | (uint32_t(c.r) << 16) |
+                                               (uint32_t(c.g) << 8) | uint32_t(c.b)));
+        env->SetIntArrayRegion(target, 0, static_cast<jsize>(pixels.size()), pixels.data());
+    } catch (const std::exception& e) {
+        report(env, e);
+    }
 }

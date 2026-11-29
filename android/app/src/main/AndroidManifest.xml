@@ -1,4 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application android:label="My Singing Monsters 1.0.2" android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" android:allowBackup="false">
         <activity android:name="com.bigbluebubble.msm1.MSMActivity" android:exported="true" android:screenOrientation="sensorLandscape" android:configChanges="orientation|screenSize|keyboardHidden|screenLayout">
             <intent-filter>

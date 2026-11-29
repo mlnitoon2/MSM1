@@ -23,6 +23,12 @@ public final class MSMActivity extends Activity {
     private static native void nativeResume();
     private static native void nativeStop();
     private static native float nativeLoadingProgress();
+    private static native void nativeAuthComplete(String id, String session);
+    private static native void nativeRenderIsland(int[] target);
+    private LocalAuthServer authServer;
+    private boolean authStarted, authenticated;
+    private IslandView islandView;
+    private long lastDraw;
     private LoadingView loadingView;
     private android.media.MediaPlayer loadingMusic;
 
@@ -41,6 +47,14 @@ public final class MSMActivity extends Activity {
             if (loadingView != null) {
                 loadingView.progress = nativeLoadingProgress();
                 loadingView.invalidate();
+                if (loadingView.progress >= 1f && !authStarted)
+                    beginAuth();
+            }
+            if (authenticated && islandView != null && now - lastDraw >= 50_000_000L) {
+                nativeRenderIsland(islandView.pixels);
+                islandView.image.setPixels(islandView.pixels, 0, 640, 0, 0, 640, 320);
+                islandView.invalidate();
+                lastDraw = now;
             }
             Choreographer.getInstance().postFrameCallback(frame);
         } catch (RuntimeException error) {
@@ -117,6 +131,7 @@ public final class MSMActivity extends Activity {
         try {
             System.loadLibrary("msm1");
             File root = installAssets();
+            authServer = new LocalAuthServer(new File(getFilesDir(), "local-auth"));
             nativeStart(root.getAbsolutePath(), new File(getFilesDir(), "saves").getAbsolutePath());
             started = true;
             loadingView = new LoadingView(root);
@@ -143,6 +158,75 @@ public final class MSMActivity extends Activity {
             setContentView(content);
         } catch (Exception | LinkageError error) {
             fail(error);
+        }
+    }
+
+    private void beginAuth() {
+        authStarted = true;
+        final LocalAuthServer server = authServer;
+        final android.content.SharedPreferences prefs = getSharedPreferences("local-login", MODE_PRIVATE);
+        String storedDevice = prefs.getString("oudid", "");
+        if (storedDevice.isEmpty()) {
+            storedDevice = java.util.UUID.randomUUID().toString().replace("-", "");
+            if (!prefs.edit().putString("oudid", storedDevice).commit()) {
+                fail(new IllegalStateException("Cannot save local installation ID"));
+                return;
+            }
+        }
+        final String device = storedDevice;
+        new Thread(() -> {
+            try {
+                String user = prefs.getString("username", "");
+                String pass = prefs.getString("password", "");
+                String common = "&t=anon&g=msm&lang=en&client_version=1.0.2&oudid=" + device;
+                String request = user.isEmpty() || pass.isEmpty()
+                    ? "canon=1" + common
+                    : "u=" + java.net.URLEncoder.encode(user, "UTF-8") +
+                        "&p=" + java.net.URLEncoder.encode(pass, "UTF-8") + common;
+                org.json.JSONObject reply = new org.json.JSONObject(server.request(request));
+                if (!reply.optBoolean("ok"))
+                    throw new IllegalStateException(reply.optString("message", "Local login failed"));
+                String id = reply.getString("bbbId"), session = reply.getString("sessId");
+                if (!prefs.edit().putString("username", reply.getString("username"))
+                    .putString("password", reply.getString("password")).commit())
+                    throw new IllegalStateException("Cannot save local login");
+                runOnUiThread(() -> {
+                    if (!started || isFinishing() || isDestroyed())
+                        return;
+                    try {
+                        nativeAuthComplete(id, session);
+                        authenticated = true;
+                        releaseMusic();
+                        loadingView = null;
+                        islandView = new IslandView();
+                        setContentView(islandView);
+                        immersive();
+                    } catch (RuntimeException error) {
+                        fail(error);
+                    }
+                });
+            } catch (Exception error) {
+                runOnUiThread(() -> {
+                    if (started && !isDestroyed())
+                        fail(error);
+                });
+            }
+        }, "MSM1-AuthClient").start();
+    }
+
+    private final class IslandView extends View {
+        final int[] pixels = new int[640 * 320];
+        final android.graphics.Bitmap image = android.graphics.Bitmap.createBitmap(
+            640, 320, android.graphics.Bitmap.Config.ARGB_8888);
+        final android.graphics.Paint paint = new android.graphics.Paint(3);
+        IslandView() { super(MSMActivity.this); }
+        @Override
+        protected void onDraw(android.graphics.Canvas canvas) {
+            canvas.drawColor(0xff8bc8e0);
+            float scale = Math.min(getWidth() / 640f, getHeight() / 320f);
+            float w = 640 * scale, h = 320 * scale;
+            float x = (getWidth() - w) / 2, y = (getHeight() - h) / 2;
+            canvas.drawBitmap(image, null, new android.graphics.RectF(x, y, x+w, y+h), paint);
         }
     }
 
@@ -194,7 +278,15 @@ public final class MSMActivity extends Activity {
         }
     }
 
+    private void closeAuth() {
+        if (authServer != null) {
+            authServer.close();
+            authServer = null;
+        }
+    }
+
     private void fail(Throwable error) {
+        closeAuth();
         releaseMusic();
         Choreographer.getInstance().removeFrameCallback(frame);
         if (started)
@@ -234,6 +326,7 @@ public final class MSMActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        closeAuth();
         releaseMusic();
         Choreographer.getInstance().removeFrameCallback(frame);
         if (started)

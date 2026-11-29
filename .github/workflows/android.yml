@@ -48,6 +48,9 @@ jobs:
         with:
           ref: ${{ needs.format.outputs.sha }}
       - run: |
+          mkdir -p build/auth-test
+          javac -d build/auth-test android/app/src/main/java/com/bigbluebubble/msm1/LocalAuthServer.java tests/LocalAuthTest.java
+          java -cp build/auth-test LocalAuthTest
           python3 tools/test_stage_assets.py
           python3 tools/stage_apk_assets.py assets.zip build/android-stage/assets
           cmake -S . -B build/host -DMSM_USE_HYDRA=OFF -DCMAKE_BUILD_TYPE=Release

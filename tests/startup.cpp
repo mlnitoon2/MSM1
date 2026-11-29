@@ -19,4 +19,10 @@ int main(int argc, char** argv) {
         game.tick(1.f / 60);
     if (game.loadingProgress() != 1.f)
         throw std::runtime_error("Native game preload did not finish");
+    game.authComplete("1", "test-local-session");
+    if (!game.authenticated())
+        throw std::runtime_error("Local auth transition failed");
+    const auto& frame = game.renderIsland();
+    if (frame.width != 640 || frame.height != 320)
+        throw std::runtime_error("Island frame dimensions incorrect");
 }
