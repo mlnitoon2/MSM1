@@ -107,6 +107,8 @@ namespace game {
         std::shared_ptr<sys::gfx::Image> buttonImage_;
         std::unique_ptr<sys::menu_redux::MenuRuntime> popup_;
         std::string popupName_, pendingMenu_;
+        float popupTransition_=1.f;
+        void updatePopupTransition(float dt);
         bool viewMode_ = false;
         int contextTouch_ = -1;
         int coins_ = 0, diamonds_ = 0, food_ = 0, level_ = 1, xp_ = 0, eggId_ = 0,

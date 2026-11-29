@@ -86,7 +86,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: mlnitoon2/HydraLegacy
-          ref: e7d0f33f5a956d30cc549ac3dec146083b653658
+          ref: e82114f7e3e370be6b014900f5804ae30cd70760
           token: ${{ secrets.HYDRA_TOKEN }}
           path: HydraLegacy
           persist-credentials: false
@@ -129,7 +129,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: mlnitoon2/HydraLegacy
-          ref: e7d0f33f5a956d30cc549ac3dec146083b653658
+          ref: e82114f7e3e370be6b014900f5804ae30cd70760
           token: ${{ secrets.HYDRA_TOKEN }}
           path: HydraLegacy
           persist-credentials: false
@@ -164,7 +164,7 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging out/MSM1.apk | tee out/manifest.txt
           grep -F "native-code: 'arm64-v8a'" out/manifest.txt
           grep -F "package: name='com.bigbluebubble.singingmonsters.v1' versionCode='${GITHUB_RUN_NUMBER}'" out/manifest.txt
-          grep -F "application-label:'My Singing Monsters'" out/manifest.txt
+          grep -Fx "application-label:'My Singing Monsters'" out/manifest.txt
       - name: Sign with persistent MSM1 key
         id: sign
         working-directory: MSM1
@@ -185,9 +185,13 @@ jobs:
           signer="$ANDROID_HOME/build-tools/35.0.0/apksigner"
           "$signer" sign --ks "$key" --ks-key-alias msm1 --ks-pass env:MSM_KEYSTORE_PASSWORD --key-pass env:MSM_KEYSTORE_PASSWORD --out out/MSM1.signed.apk out/MSM1.apk
           "$signer" verify --verbose --print-certs out/MSM1.signed.apk
+          python3 tools/verify_apk.py out/MSM1.signed.apk build/android-stage/assets
           # Prevent accidental certificate rotation after the first new-package release.
           aapt="$ANDROID_HOME/build-tools/35.0.0/aapt"
-          if [[ -s MSM1.apk ]] && "$aapt" dump badging MSM1.apk | grep -F "package: name='com.bigbluebubble.singingmonsters.v1'" >/dev/null; then
+          if [[ -s MSM1.apk ]]; then
+            "$aapt" dump badging MSM1.apk > out/previous-manifest.txt
+          fi
+          if [[ -s out/previous-manifest.txt ]] && grep -F "package: name='com.bigbluebubble.singingmonsters.v1'" out/previous-manifest.txt >/dev/null; then
             previous="$("$signer" verify --print-certs MSM1.apk | grep 'certificate SHA-256 digest:')"
             current="$("$signer" verify --print-certs out/MSM1.signed.apk | grep 'certificate SHA-256 digest:')"
             if [[ "$previous" != "$current" ]]; then
