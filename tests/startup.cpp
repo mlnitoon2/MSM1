@@ -39,8 +39,9 @@ int main(int argc, char** argv) {
     game.tick(1.f / 60);
     if (game.world().activeMenu() != "store" || game.world().marketCardCount() == 0)
         throw std::runtime_error("Original monster market not populated");
-    const auto& marketFrame=game.renderIsland();
-    if(marketFrame.pixels.empty())throw std::runtime_error("Empty original market frame");
+    const auto& marketFrame = game.renderIsland();
+    if (marketFrame.pixels.empty())
+        throw std::runtime_error("Empty original market frame");
     game.world().selectMarketMonster("C");
     game.world().purchaseSelectedEgg();
     if (game.world().nurseryEgg() != "C" || game.world().coins() != 900)

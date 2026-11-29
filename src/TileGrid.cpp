@@ -58,14 +58,16 @@ namespace game {
             throw std::runtime_error("Trailing tileset bytes");
         // Retain full original atlas resolution and batch the original cells.
         sprites_.reserve(tiles_.size());
-        for(const auto& tile:tiles_){
-            auto cell=cells.find(tile.sprite);
-            if(cell==cells.end())throw std::runtime_error("Missing grid sprite "+tile.sprite);
-            auto p=position(tile.x,tile.y);
+        for (const auto& tile : tiles_) {
+            auto cell = cells.find(tile.sprite);
+            if (cell == cells.end())
+                throw std::runtime_error("Missing grid sprite " + tile.sprite);
+            auto p = position(tile.x, tile.y);
             sys::gfx::GfxSprite sprite;
-            sprite.image=texture;sprite.cell=cell->second;
-            sprite.SetTransform(sys::gfx::Matrix::translation(p.x-cell->second.ow*.5f,
-                                                               p.y-cell->second.oh*.5f));
+            sprite.image = texture;
+            sprite.cell = cell->second;
+            sprite.SetTransform(sys::gfx::Matrix::translation(p.x - cell->second.ow * .5f,
+                                                              p.y - cell->second.oh * .5f));
             sprites_.push_back(std::move(sprite));
         }
     }
@@ -105,8 +107,8 @@ namespace game {
     }
 
     void TileGrid::submit(sys::gfx::GfxManager& manager, const sys::gfx::Matrix& transform) const {
-        for(auto sprite:sprites_){
-            sprite.SetTransform(transform*sprite.transform());
+        for (auto sprite : sprites_) {
+            sprite.SetTransform(transform * sprite.transform());
             manager.submit(std::move(sprite));
         }
     }

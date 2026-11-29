@@ -280,7 +280,8 @@ public final class MSMActivity extends Activity {
             releaseVoice(player);
     }
 
-    private final class IslandView extends android.view.SurfaceView implements android.view.SurfaceHolder.Callback {
+    private final class IslandView
+        extends android.view.SurfaceView implements android.view.SurfaceHolder.Callback {
         boolean surfaceReady;
 
         private boolean pinch;
@@ -345,14 +346,25 @@ public final class MSMActivity extends Activity {
             return true;
         }
 
-        @Override public void surfaceCreated(android.view.SurfaceHolder holder) {
-            if(!started)return;
-            try {nativeAttachSurface(holder.getSurface());surfaceReady=true;}
-            catch(RuntimeException error){fail(error);}
+        @Override
+        public void surfaceCreated(android.view.SurfaceHolder holder) {
+            if (!started)
+                return;
+            try {
+                nativeAttachSurface(holder.getSurface());
+                surfaceReady = true;
+            } catch (RuntimeException error) {
+                fail(error);
+            }
         }
-        @Override public void surfaceChanged(android.view.SurfaceHolder holder,int format,int width,int height) {}
-        @Override public void surfaceDestroyed(android.view.SurfaceHolder holder) {
-            surfaceReady=false;
+
+        @Override
+        public void surfaceChanged(
+            android.view.SurfaceHolder holder, int format, int width, int height) {}
+
+        @Override
+        public void surfaceDestroyed(android.view.SurfaceHolder holder) {
+            surfaceReady = false;
             nativeDetachSurface();
         }
     }

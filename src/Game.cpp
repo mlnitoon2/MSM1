@@ -55,9 +55,9 @@ namespace msm {
     }
 
 #ifdef HYDRA_HAS_GLES2
-    void Game::renderIslandGLES(sys::gfx::ProgrammableBatchRenderer& renderer){
+    void Game::renderIslandGLES(sys::gfx::ProgrammableBatchRenderer& renderer) {
         world().submit(islandGfx_);
-        islandGfx_.RenderScreenGLES2(renderer,640,320);
+        islandGfx_.RenderScreenGLES2(renderer, 640, 320);
     }
 #endif
     const sys::gfx::Image& Game::renderIsland() {
