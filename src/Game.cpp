@@ -1,0 +1,43 @@
+#include "game/Game.h"
+#include "game/OriginalAssets.h"
+#include "sys/File.h"
+#include <cmath>
+#include <stdexcept>
+
+namespace msm {
+    Game::Game(const std::filesystem::path& assets, const std::filesystem::path& saves) {
+        const auto missing = missingAssets(assets);
+        if (!missing.empty())
+            throw std::runtime_error("Missing original asset: " + missing.front());
+        std::filesystem::create_directories(saves);
+        sys::File::setAssetDir(assets.string());
+        sys::File::setSaveDir(saves.string());
+        engine_.InitEngine(0); // portable platform identifier; original MSM enum not recovered
+        const auto midi = sys::File::readAll(assets / "data/audio/music/world01.mid");
+        if (midi.size() < 14 || std::string(midi.begin(), midi.begin() + 4) != "MThd")
+            throw std::runtime_error("Invalid original island MIDI header");
+    }
+
+    Game::~Game() {
+        engine_.ShutDown();
+    }
+
+    void Game::resize(int width, int height) {
+        if (width > 0 && height > 0)
+            engine_.SetupOpenGl(width, height, width, height);
+    }
+
+    void Game::tick(float dt) {
+        if (!paused_ && std::isfinite(dt) && dt >= 0)
+            engine_.Tick(dt > 0.1f ? 0.1f : dt);
+    }
+
+    void Game::pause() {
+        paused_ = true;
+    }
+
+    void Game::resume() {
+        engine_.ClearTickTime();
+        paused_ = false;
+    }
+} // namespace msm
