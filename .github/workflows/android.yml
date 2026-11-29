@@ -116,7 +116,7 @@ jobs:
           sudo apt-get install -y ninja-build zlib1g-dev libexpat1-dev libpng-dev liblua5.1-0-dev libfreetype6-dev
           python3 tools/stage_apk_assets.py assets.zip build/android-stage/assets
           cmake -S . -B build/host-hydra -G Ninja -DMSM_USE_HYDRA=ON -DCMAKE_BUILD_TYPE=Release
-          cmake --build build/host-hydra --target msm_tests msm_manifest_tests msm_startup_tests msm_animation_tests --parallel 4
+          cmake --build build/host-hydra --target msm_tests msm_manifest_tests msm_startup_tests msm_animation_tests msm_sfs_tests msm_midi_tests --parallel 4
           ctest --test-dir build/host-hydra -R '^msm_' --output-on-failure --no-tests=error
       - name: Build and verify Android APK
         working-directory: MSM1
