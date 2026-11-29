@@ -32,6 +32,6 @@ namespace game {
       private:
         std::array<int16_t, 12> header_{};
         std::vector<GridTile> tiles_;
-        std::shared_ptr<sys::gfx::Image> surface_;
+        std::vector<sys::gfx::GfxSprite> sprites_;
     };
 } // namespace game

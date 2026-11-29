@@ -54,6 +54,12 @@ namespace msm {
         world_ = std::move(world);
     }
 
+#ifdef HYDRA_HAS_GLES2
+    void Game::renderIslandGLES(sys::gfx::ProgrammableBatchRenderer& renderer){
+        world().submit(islandGfx_);
+        islandGfx_.RenderScreenGLES2(renderer,640,320);
+    }
+#endif
     const sys::gfx::Image& Game::renderIsland() {
         world().submit(islandGfx_);
         islandGfx_.Render();

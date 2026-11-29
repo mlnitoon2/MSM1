@@ -11,6 +11,8 @@ namespace game {
                         unsigned island);
         void tick(float dt);
         int submit(sys::gfx::GfxManager& manager, const sys::gfx::Matrix& transform = {});
+        int submitBackground(sys::gfx::GfxManager&,const sys::gfx::Matrix&);
+        int submitForeground(sys::gfx::GfxManager&,const sys::gfx::Matrix&);
 
         const sys::gfx::AEAnim& animation() const {
             return animation_;
@@ -24,5 +26,7 @@ namespace game {
         std::shared_ptr<const sys::res::ResourceAEAnim> resource_;
         sys::gfx::AEAnim animation_;
         sys::gfx::AnimationRenderer renderer_;
+        sys::res::AEComp background_,foreground_;
+        bool split_=false;
     };
 } // namespace game

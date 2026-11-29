@@ -16,6 +16,9 @@ namespace msm {
         void resume();
         void authComplete(const std::string& bbbId, const std::string& session);
         const sys::gfx::Image& renderIsland();
+#ifdef HYDRA_HAS_GLES2
+        void renderIslandGLES(sys::gfx::ProgrammableBatchRenderer& renderer);
+#endif
         game::WorldRuntime& world();
 
         bool authenticated() const {

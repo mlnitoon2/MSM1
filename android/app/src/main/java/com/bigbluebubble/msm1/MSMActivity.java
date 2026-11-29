@@ -24,7 +24,9 @@ public final class MSMActivity extends Activity {
     private static native void nativeStop();
     private static native float nativeLoadingProgress();
     private static native void nativeAuthComplete(String id, String session);
-    private static native void nativeRenderIsland(int[] target);
+    private static native void nativeRenderIsland();
+    private static native void nativeAttachSurface(android.view.Surface surface);
+    private static native void nativeDetachSurface();
     private static native String nativeCatalog();
     private static native String nativeTakeAudio();
     private static native String nativeTakeNotice();
@@ -37,7 +39,6 @@ public final class MSMActivity extends Activity {
     private LocalAuthServer authServer;
     private boolean authStarted, authenticated;
     private IslandView islandView;
-    private long lastDraw;
     private LoadingView loadingView;
     private android.media.MediaPlayer loadingMusic;
 
@@ -69,12 +70,8 @@ public final class MSMActivity extends Activity {
                     android.widget.Toast.makeText(this, notice, android.widget.Toast.LENGTH_SHORT)
                         .show();
             }
-            if (authenticated && islandView != null && now - lastDraw >= 50_000_000L) {
-                nativeRenderIsland(islandView.pixels);
-                islandView.image.setPixels(islandView.pixels, 0, 640, 0, 0, 640, 320);
-                islandView.invalidate();
-                lastDraw = now;
-            }
+            if (authenticated && islandView != null && islandView.surfaceReady)
+                nativeRenderIsland();
             Choreographer.getInstance().postFrameCallback(frame);
         } catch (RuntimeException error) {
             fail(error);
@@ -283,17 +280,15 @@ public final class MSMActivity extends Activity {
             releaseVoice(player);
     }
 
-    private final class IslandView extends View {
-        final int[] pixels = new int[640 * 320];
-        final android.graphics.Bitmap image = android.graphics.Bitmap.createBitmap(
-            640, 320, android.graphics.Bitmap.Config.ARGB_8888);
-        final android.graphics.Paint paint = new android.graphics.Paint(3);
+    private final class IslandView extends android.view.SurfaceView implements android.view.SurfaceHolder.Callback {
+        boolean surfaceReady;
 
         private boolean pinch;
         private final android.view.ScaleGestureDetector scaling;
 
         IslandView() {
             super(MSMActivity.this);
+            getHolder().addCallback(this);
             scaling = new android.view.ScaleGestureDetector(MSMActivity.this,
                 new android.view.ScaleGestureDetector.SimpleOnScaleGestureListener() {
                     @Override
@@ -350,13 +345,15 @@ public final class MSMActivity extends Activity {
             return true;
         }
 
-        @Override
-        protected void onDraw(android.graphics.Canvas canvas) {
-            canvas.drawColor(0xff8bc8e0);
-            float scale = Math.min(getWidth() / 640f, getHeight() / 320f);
-            float w = 640 * scale, h = 320 * scale;
-            float x = (getWidth() - w) / 2, y = (getHeight() - h) / 2;
-            canvas.drawBitmap(image, null, new android.graphics.RectF(x, y, x + w, y + h), paint);
+        @Override public void surfaceCreated(android.view.SurfaceHolder holder) {
+            if(!started)return;
+            try {nativeAttachSurface(holder.getSurface());surfaceReady=true;}
+            catch(RuntimeException error){fail(error);}
+        }
+        @Override public void surfaceChanged(android.view.SurfaceHolder holder,int format,int width,int height) {}
+        @Override public void surfaceDestroyed(android.view.SurfaceHolder holder) {
+            surfaceReady=false;
+            nativeDetachSurface();
         }
     }
 
