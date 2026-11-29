@@ -101,6 +101,8 @@ jobs:
           ctest --test-dir build/host-hydra -R '^msm_' --output-on-failure --no-tests=error
   apk:
     needs: format
+    outputs:
+      signed: ${{ steps.sign.outputs.signed }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -127,7 +129,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: mlnitoon2/HydraLegacy
-          ref: a96cc091b221d059563208914d5e51d6664a46a6
+          ref: e7d0f33f5a956d30cc549ac3dec146083b653658
           token: ${{ secrets.HYDRA_TOKEN }}
           path: HydraLegacy
           persist-credentials: false
@@ -161,7 +163,40 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose out/MSM1.apk
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging out/MSM1.apk | tee out/manifest.txt
           grep -F "native-code: 'arm64-v8a'" out/manifest.txt
-          grep -F "package: name='org.msm1.reconstruction' versionCode='${GITHUB_RUN_NUMBER}'" out/manifest.txt
+          grep -F "package: name='com.bigbluebubble.singingmonsters.v1' versionCode='${GITHUB_RUN_NUMBER}'" out/manifest.txt
+          grep -F "application-label:'My Singing Monsters'" out/manifest.txt
+      - name: Sign with persistent MSM1 key
+        id: sign
+        working-directory: MSM1
+        env:
+          MSM_KEYSTORE_B64: ${{ secrets.MSM_KEYSTORE_B64 }}
+          MSM_KEYSTORE_PASSWORD: ${{ secrets.MSM_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$MSM_KEYSTORE_B64" || -z "$MSM_KEYSTORE_PASSWORD" ]]; then
+            echo "::warning::Persistent MSM1 signing key not configured. Debug artifact only; repository publication disabled."
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          umask 077
+          key="$(mktemp)"
+          trap 'rm -f "$key" out/MSM1.signed.apk out/MSM1.signed.apk.idsig' EXIT
+          printf '%s' "$MSM_KEYSTORE_B64" | base64 --decode > "$key"
+          signer="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          "$signer" sign --ks "$key" --ks-key-alias msm1 --ks-pass env:MSM_KEYSTORE_PASSWORD --key-pass env:MSM_KEYSTORE_PASSWORD --out out/MSM1.signed.apk out/MSM1.apk
+          "$signer" verify --verbose --print-certs out/MSM1.signed.apk
+          # Prevent accidental certificate rotation after the first new-package release.
+          aapt="$ANDROID_HOME/build-tools/35.0.0/aapt"
+          if [[ -s MSM1.apk ]] && "$aapt" dump badging MSM1.apk | grep -F "package: name='com.bigbluebubble.singingmonsters.v1'" >/dev/null; then
+            previous="$("$signer" verify --print-certs MSM1.apk | grep 'certificate SHA-256 digest:')"
+            current="$("$signer" verify --print-certs out/MSM1.signed.apk | grep 'certificate SHA-256 digest:')"
+            if [[ "$previous" != "$current" ]]; then
+              echo "::error::Signing certificate differs from the published APK. Restore the original MSM1 key."
+              exit 1
+            fi
+          fi
+          mv out/MSM1.signed.apk out/MSM1.apk
+          echo "signed=true" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: MSM1-APK
@@ -169,7 +204,7 @@ jobs:
           if-no-files-found: error
   publish:
     needs: [format, host, native-host, apk]
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && needs.apk.outputs.signed == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4

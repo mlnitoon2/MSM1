@@ -3,7 +3,7 @@ android {
     namespace 'com.bigbluebubble.msm1'
     compileSdk 35
     defaultConfig {
-        applicationId 'org.msm1.reconstruction'
+        applicationId 'com.bigbluebubble.singingmonsters.v1'
         minSdk 23
         targetSdk 34
         versionCode = Integer.parseInt(System.getenv('MSM_VERSION_CODE') ?: '1')

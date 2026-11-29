@@ -23,3 +23,7 @@ python tools/build_android.py
 The output is `out/MSM1.apk`. Run `python tools/format.py` to format C++ and Java sources.
 
 The checked-in `assets.zip` contains the game data. The build extracts and verifies the asset inventory without changing the source archive.
+
+## Android updates
+
+The Android app is labeled **My Singing Monsters**, with the application ID `com.bigbluebubble.singingmonsters.v1`. Configure the persistent private signing key once using [signing instructions](docs/SIGNING.md). Without the key, CI produces a test artifact but deliberately does not publish a randomly signed replacement APK.
