@@ -61,9 +61,12 @@ public final class MSMActivity extends Activity {
             if (authenticated && islandView != null) {
                 String cues = nativeTakeAudio();
                 if (!cues.isEmpty())
-                    for (String cue : cues.split("\n")) playCue(cue);
+                    for (String cue : cues.split("\n"))
+                        playCue(cue);
                 String notice = nativeTakeNotice();
-                if (!notice.isEmpty()) android.widget.Toast.makeText(this, notice, android.widget.Toast.LENGTH_SHORT).show();
+                if (!notice.isEmpty())
+                    android.widget.Toast.makeText(this, notice, android.widget.Toast.LENGTH_SHORT)
+                        .show();
             }
             if (authenticated && islandView != null && now - lastDraw >= 50_000_000L) {
                 nativeRenderIsland(islandView.pixels);
@@ -236,28 +239,38 @@ public final class MSMActivity extends Activity {
 
     private void showIsland() {
         android.widget.FrameLayout frame = new android.widget.FrameLayout(this);
-        frame.addView(islandView, new android.widget.FrameLayout.LayoutParams(-1,-1));
+        frame.addView(islandView, new android.widget.FrameLayout.LayoutParams(-1, -1));
         android.widget.LinearLayout controls = new android.widget.LinearLayout(this);
         controls.setGravity(Gravity.CENTER);
         android.widget.Button market = new android.widget.Button(this);
         market.setText("Place monster");
         market.setOnClickListener(v -> {
             String[] choices = nativeCatalog().split("\n");
-            new android.app.AlertDialog.Builder(this).setTitle("Local monster catalog")
-                .setItems(choices, (dialog,index) -> {
-                    nativeSelectMonster(choices[index]);
-                    android.widget.Toast.makeText(this,"Tap an open spot to place " + choices[index],
-                        android.widget.Toast.LENGTH_SHORT).show();
-                }).setNegativeButton("Cancel",(dialog,which)->nativeSelectMonster("")).show();
+            new android.app.AlertDialog.Builder(this)
+                .setTitle("Local monster catalog")
+                .setItems(choices,
+                    (dialog, index) -> {
+                        nativeSelectMonster(choices[index]);
+                        android.widget.Toast
+                            .makeText(this, "Tap an open spot to place " + choices[index],
+                                android.widget.Toast.LENGTH_SHORT)
+                            .show();
+                    })
+                .setNegativeButton("Cancel", (dialog, which) -> nativeSelectMonster(""))
+                .show();
         });
         android.widget.Button minus = new android.widget.Button(this);
-        minus.setText("−"); minus.setOnClickListener(v -> nativeZoom(1f/1.25f));
+        minus.setText("−");
+        minus.setOnClickListener(v -> nativeZoom(1f / 1.25f));
         android.widget.Button plus = new android.widget.Button(this);
-        plus.setText("+"); plus.setOnClickListener(v -> nativeZoom(1.25f));
-        controls.addView(market); controls.addView(minus); controls.addView(plus);
+        plus.setText("+");
+        plus.setOnClickListener(v -> nativeZoom(1.25f));
+        controls.addView(market);
+        controls.addView(minus);
+        controls.addView(plus);
         android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(
-            -2,-2,Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);
-        frame.addView(controls,lp);
+            -2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        frame.addView(controls, lp);
         setContentView(frame);
     }
 
@@ -267,20 +280,31 @@ public final class MSMActivity extends Activity {
         android.media.MediaPlayer voice = new android.media.MediaPlayer();
         voices.add(voice);
         try {
-            voice.setDataSource(new File(originalRoot,"data/audio/music/"+cue+".ogg").getAbsolutePath());
-            voice.setOnPreparedListener(p -> { if (foreground && voices.contains(p)) p.start(); });
+            voice.setDataSource(
+                new File(originalRoot, "data/audio/music/" + cue + ".ogg").getAbsolutePath());
+            voice.setOnPreparedListener(p -> {
+                if (foreground && voices.contains(p))
+                    p.start();
+            });
             voice.setOnCompletionListener(this::releaseVoice);
-            voice.setOnErrorListener((p,what,extra)->{releaseVoice(p);return true;});
+            voice.setOnErrorListener((p, what, extra) -> {
+                releaseVoice(p);
+                return true;
+            });
             voice.prepareAsync();
-        } catch (Exception error) { releaseVoice(voice); }
+        } catch (Exception error) {
+            releaseVoice(voice);
+        }
     }
 
     private void releaseVoice(android.media.MediaPlayer player) {
-        if (voices.remove(player)) player.release();
+        if (voices.remove(player))
+            player.release();
     }
 
     private void stopVoices() {
-        for (android.media.MediaPlayer player : new java.util.ArrayList<>(voices)) releaseVoice(player);
+        for (android.media.MediaPlayer player : new java.util.ArrayList<>(voices))
+            releaseVoice(player);
     }
 
     private final class IslandView extends View {
@@ -295,20 +319,33 @@ public final class MSMActivity extends Activity {
 
         @Override
         public boolean onTouchEvent(android.view.MotionEvent event) {
-            float scale = Math.min(getWidth()/640f,getHeight()/320f);
-            if (scale <= 0) return false;
-            float x = (event.getX()-(getWidth()-640*scale)/2)/scale;
-            float y = (event.getY()-(getHeight()-320*scale)/2)/scale;
+            float scale = Math.min(getWidth() / 640f, getHeight() / 320f);
+            if (scale <= 0)
+                return false;
+            float x = (event.getX() - (getWidth() - 640 * scale) / 2) / scale;
+            float y = (event.getY() - (getHeight() - 320 * scale) / 2) / scale;
             int phase;
-            switch(event.getActionMasked()) {
-                case android.view.MotionEvent.ACTION_DOWN: phase=0;break;
-                case android.view.MotionEvent.ACTION_MOVE: phase=1;break;
-                case android.view.MotionEvent.ACTION_UP: phase=2;break;
-                case android.view.MotionEvent.ACTION_CANCEL: phase=3;break;
-                default: return true;
+            switch (event.getActionMasked()) {
+                case android.view.MotionEvent.ACTION_DOWN:
+                    phase = 0;
+                    break;
+                case android.view.MotionEvent.ACTION_MOVE:
+                    phase = 1;
+                    break;
+                case android.view.MotionEvent.ACTION_UP:
+                    phase = 2;
+                    break;
+                case android.view.MotionEvent.ACTION_CANCEL:
+                    phase = 3;
+                    break;
+                default:
+                    return true;
             }
-            try { nativeTouch(phase,x,y); }
-            catch(RuntimeException error){fail(error);}
+            try {
+                nativeTouch(phase, x, y);
+            } catch (RuntimeException error) {
+                fail(error);
+            }
             return true;
         }
 

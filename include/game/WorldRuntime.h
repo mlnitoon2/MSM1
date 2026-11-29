@@ -19,8 +19,13 @@ namespace game {
         void select(std::string type);
         void zoom(float factor);
         void touch(int phase, float x, float y);
-        size_t monsterCount() const { return monsters_.size(); }
+
+        size_t monsterCount() const {
+            return monsters_.size();
+        }
+
         std::string takeNotice();
+
       private:
         struct Monster {
             int id, x, y;
@@ -28,6 +33,7 @@ namespace game {
             std::shared_ptr<const sys::res::ResourceAEAnim> resource;
             std::unique_ptr<sys::gfx::AEAnim> animation;
         };
+
         sys::res::ResourceManager& resources_;
         std::filesystem::path root_;
         MidiSong song_;
@@ -48,4 +54,4 @@ namespace game {
         void initHud();
         void cue(const MidiNote& note);
     };
-}
+} // namespace game

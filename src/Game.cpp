@@ -43,8 +43,10 @@ namespace msm {
             throw std::runtime_error("Invalid local auth completion");
         if (world_)
             return;
-        if (bbbId != "1") throw std::runtime_error("Unknown local account");
-        auto world = std::make_unique<game::WorldRuntime>(engine_.resources(), root_, saves_, session);
+        if (bbbId != "1")
+            throw std::runtime_error("Unknown local account");
+        auto world =
+            std::make_unique<game::WorldRuntime>(engine_.resources(), root_, saves_, session);
         islandGfx_.Init();
         islandGfx_.SetActualResolution(640, 320);
         bbbId_ = bbbId;
@@ -59,7 +61,8 @@ namespace msm {
     }
 
     game::WorldRuntime& Game::world() {
-        if (!world_) throw std::runtime_error("Local authentication required");
+        if (!world_)
+            throw std::runtime_error("Local authentication required");
         return *world_;
     }
 

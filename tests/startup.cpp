@@ -24,12 +24,14 @@ int main(int argc, char** argv) {
     game.authComplete("1", "test-local-session");
     if (!game.authenticated())
         throw std::runtime_error("Local auth transition failed");
-    if (game.world().catalog().find("C")==std::string::npos) throw std::runtime_error("Missing original monster C");
+    if (game.world().catalog().find("C") == std::string::npos)
+        throw std::runtime_error("Missing original monster C");
     game.world().select("C");
-    game.world().touch(0,320,200);
-    game.world().touch(2,320,200);
-    if (game.world().monsterCount()!=1) throw std::runtime_error("Local placement failed");
-    game.tick(1.f/60);
+    game.world().touch(0, 320, 200);
+    game.world().touch(2, 320, 200);
+    if (game.world().monsterCount() != 1)
+        throw std::runtime_error("Local placement failed");
+    game.tick(1.f / 60);
     const auto& frame = game.renderIsland();
     if (frame.width != 640 || frame.height != 320)
         throw std::runtime_error("Island frame dimensions incorrect");
