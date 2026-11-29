@@ -1,7 +1,7 @@
 #pragma once
 #include "sys/EngineAndroid.h"
 #include "game/GameStartup.h"
-#include "game/IslandAnimation.h"
+#include "game/WorldRuntime.h"
 #include <filesystem>
 
 namespace msm {
@@ -16,9 +16,10 @@ namespace msm {
         void resume();
         void authComplete(const std::string& bbbId, const std::string& session);
         const sys::gfx::Image& renderIsland();
+        game::WorldRuntime& world();
 
         bool authenticated() const {
-            return bool(island_);
+            return bool(world_);
         }
 
         float loadingProgress() const {
@@ -28,9 +29,9 @@ namespace msm {
       private:
         sys::EngineAndroid engine_;
         GameStartup startup_;
-        std::filesystem::path root_;
+        std::filesystem::path root_, saves_;
         std::string bbbId_, session_;
-        std::unique_ptr<game::IslandAnimation> island_;
+        std::unique_ptr<game::WorldRuntime> world_;
         sys::gfx::GfxManager islandGfx_;
         bool paused_ = false;
     };

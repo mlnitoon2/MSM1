@@ -19,8 +19,10 @@ jobs:
         with:
           fetch-depth: 0
       - run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y clang-format-18
+          if ! command -v clang-format-18 >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y clang-format-18
+          fi
           python3 tools/format.py --clang-format clang-format-18
           python3 tools/format.py --check --clang-format clang-format-18
       - name: Commit formatting
@@ -56,8 +58,49 @@ jobs:
           cmake -S . -B build/host -DMSM_USE_HYDRA=OFF -DCMAKE_BUILD_TYPE=Release
           cmake --build build/host --parallel 4
           ctest --test-dir build/host --output-on-failure
+  native-host:
+    needs: format
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.format.outputs.sha }}
+          path: MSM1
+      - name: Check Hydra token
+        env:
+          HYDRA_TOKEN: ${{ secrets.HYDRA_TOKEN }}
+        run: |
+          if [[ -z "$HYDRA_TOKEN" ]]; then
+            echo "::error::HYDRA_TOKEN must have Contents: Read on HydraLegacy."
+            exit 1
+          fi
+          status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+            -H "Authorization: Bearer $HYDRA_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/mlnitoon2/HydraLegacy/contents/CMakeLists.txt)"
+          if [[ "$status" != 200 ]]; then
+            echo "::error::HYDRA_TOKEN cannot read private HydraLegacy (HTTP $status). Grant Contents: Read for mlnitoon2/HydraLegacy, not just MSM1."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          repository: mlnitoon2/HydraLegacy
+          ref: a96cc091b221d059563208914d5e51d6664a46a6
+          token: ${{ secrets.HYDRA_TOKEN }}
+          path: HydraLegacy
+          persist-credentials: false
+      - name: Native host startup test
+        working-directory: MSM1
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ninja-build zlib1g-dev libexpat1-dev libpng-dev liblua5.1-0-dev libfreetype6-dev
+          python3 tools/stage_apk_assets.py assets.zip build/android-stage/assets
+          cmake -S . -B build/host-hydra -G Ninja -DMSM_USE_HYDRA=ON -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/host-hydra --target msm_tests msm_manifest_tests msm_startup_tests msm_animation_tests msm_sfs_tests msm_midi_tests --parallel $(nproc)
+          ctest --test-dir build/host-hydra -R '^msm_' --output-on-failure --no-tests=error
   apk:
-    needs: [format, host]
+    needs: format
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -109,21 +152,12 @@ jobs:
           yes | "$SDKMANAGER" --licenses >/dev/null
           set -o pipefail
           "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" "ndk;28.2.13676358" "cmake;3.22.1"
-      - name: Native host startup test
-        working-directory: MSM1
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y ninja-build zlib1g-dev libexpat1-dev libpng-dev liblua5.1-0-dev libfreetype6-dev
-          python3 tools/stage_apk_assets.py assets.zip build/android-stage/assets
-          cmake -S . -B build/host-hydra -G Ninja -DMSM_USE_HYDRA=ON -DCMAKE_BUILD_TYPE=Release
-          cmake --build build/host-hydra --target msm_tests msm_manifest_tests msm_startup_tests msm_animation_tests msm_sfs_tests msm_midi_tests --parallel 4
-          ctest --test-dir build/host-hydra -R '^msm_' --output-on-failure --no-tests=error
       - name: Build and verify Android APK
         working-directory: MSM1
         env:
           MSM_VERSION_CODE: ${{ github.run_number }}
         run: |
-          python3 tools/build_android.py
+          python3 tools/build_android.py --jobs "$(nproc)"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose out/MSM1.apk
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging out/MSM1.apk | tee out/manifest.txt
           grep -F "native-code: 'arm64-v8a'" out/manifest.txt
@@ -133,6 +167,19 @@ jobs:
           name: MSM1-APK
           path: MSM1/out/MSM1.apk
           if-no-files-found: error
+  publish:
+    needs: [format, host, native-host, apk]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.format.outputs.sha }}
+          path: MSM1
+      - uses: actions/download-artifact@v4
+        with:
+          name: MSM1-APK
+          path: MSM1/out
       - name: Publish MSM1.apk to repository
         if: github.ref == 'refs/heads/main'
         working-directory: MSM1

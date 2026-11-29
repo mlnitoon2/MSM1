@@ -6,7 +6,7 @@
 
 namespace msm {
     Game::Game(const std::filesystem::path& assets, const std::filesystem::path& saves)
-        : startup_(assets / "data"), root_(assets / "data") {
+        : startup_(assets / "data"), root_(assets / "data"), saves_(saves) {
         const auto missing = missingAssets(assets);
         if (!missing.empty())
             throw std::runtime_error("Missing original asset: " + missing.front());
@@ -20,6 +20,7 @@ namespace msm {
     }
 
     Game::~Game() {
+        world_.reset();
         engine_.ShutDown();
     }
 
@@ -32,34 +33,34 @@ namespace msm {
         if (!paused_ && std::isfinite(dt) && dt >= 0) {
             engine_.Tick(dt > 0.1f ? 0.1f : dt);
             startup_.tickStartup(engine_.resources());
-            if (island_)
-                island_->tick(std::min(dt, 0.1f));
+            if (world_)
+                world_->tick(std::min(dt, 0.1f));
         }
     }
 
     void Game::authComplete(const std::string& bbbId, const std::string& session) {
         if (!startup_.ready() || bbbId.empty() || session.empty())
             throw std::runtime_error("Invalid local auth completion");
-        if (island_)
+        if (world_)
             return;
-        auto island = std::make_unique<game::IslandAnimation>(engine_.resources(), root_, 1);
+        if (bbbId != "1") throw std::runtime_error("Unknown local account");
+        auto world = std::make_unique<game::WorldRuntime>(engine_.resources(), root_, saves_, session);
         islandGfx_.Init();
         islandGfx_.SetActualResolution(640, 320);
         bbbId_ = bbbId;
         session_ = session;
-        island_ = std::move(island);
+        world_ = std::move(world);
     }
 
     const sys::gfx::Image& Game::renderIsland() {
-        if (!island_)
-            throw std::runtime_error("Local authentication required");
-        const float scale = 640.f / island_->animation().width();
-        auto matrix = sys::gfx::Matrix::scale(scale, scale);
-        if (island_->animation().centered())
-            matrix = sys::gfx::Matrix::translation(320.f, 160.f) * matrix;
-        island_->submit(islandGfx_, matrix);
+        world().submit(islandGfx_);
         islandGfx_.Render();
         return islandGfx_.ScreenImage();
+    }
+
+    game::WorldRuntime& Game::world() {
+        if (!world_) throw std::runtime_error("Local authentication required");
+        return *world_;
     }
 
     void Game::pause() {

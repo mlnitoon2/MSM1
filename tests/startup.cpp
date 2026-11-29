@@ -5,7 +5,9 @@
 int main(int argc, char** argv) {
     if (argc != 2)
         throw std::runtime_error("Provide staged original assets");
-    msm::Game game(argv[1], std::filesystem::temp_directory_path() / "msm1-startup-test");
+    auto save = std::filesystem::temp_directory_path() / "msm1-startup-test";
+    std::filesystem::remove_all(save);
+    msm::Game game(argv[1], save);
     game.resize(960, 640);
     game.tick(1.f / 60);
     if (game.loadingProgress() != 0.25f)
@@ -22,6 +24,12 @@ int main(int argc, char** argv) {
     game.authComplete("1", "test-local-session");
     if (!game.authenticated())
         throw std::runtime_error("Local auth transition failed");
+    if (game.world().catalog().find("C")==std::string::npos) throw std::runtime_error("Missing original monster C");
+    game.world().select("C");
+    game.world().touch(0,320,200);
+    game.world().touch(2,320,200);
+    if (game.world().monsterCount()!=1) throw std::runtime_error("Local placement failed");
+    game.tick(1.f/60);
     const auto& frame = game.renderIsland();
     if (frame.width != 640 || frame.height != 320)
         throw std::runtime_error("Island frame dimensions incorrect");

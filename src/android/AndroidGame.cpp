@@ -105,3 +105,34 @@ Java_com_bigbluebubble_msm1_MSMActivity_nativeRenderIsland(JNIEnv* env, jclass, 
         report(env, e);
     }
 }
+
+extern "C" JNIEXPORT jstring JNICALL Java_com_bigbluebubble_msm1_MSMActivity_nativeCatalog(
+    JNIEnv* env,jclass) {
+    try { auto text=runtime->world().catalog(); return env->NewStringUTF(text.c_str()); }
+    catch(const std::exception& e){report(env,e);return nullptr;}
+}
+extern "C" JNIEXPORT jstring JNICALL Java_com_bigbluebubble_msm1_MSMActivity_nativeTakeAudio(
+    JNIEnv* env,jclass) {
+    try { auto text=runtime->world().takeAudio(); return env->NewStringUTF(text.c_str()); }
+    catch(const std::exception& e){report(env,e);return nullptr;}
+}
+extern "C" JNIEXPORT jstring JNICALL Java_com_bigbluebubble_msm1_MSMActivity_nativeTakeNotice(
+    JNIEnv* env,jclass) {
+    try { auto text=runtime->world().takeNotice(); return env->NewStringUTF(text.c_str()); }
+    catch(const std::exception& e){report(env,e);return nullptr;}
+}
+extern "C" JNIEXPORT void JNICALL Java_com_bigbluebubble_msm1_MSMActivity_nativeSelectMonster(
+    JNIEnv* env,jclass,jstring type) {
+    try {runtime->world().select(string(env,type));}
+    catch(const std::exception& e){report(env,e);}
+}
+extern "C" JNIEXPORT void JNICALL Java_com_bigbluebubble_msm1_MSMActivity_nativeZoom(
+    JNIEnv* env,jclass,jfloat factor) {
+    try {runtime->world().zoom(factor);}
+    catch(const std::exception& e){report(env,e);}
+}
+extern "C" JNIEXPORT void JNICALL Java_com_bigbluebubble_msm1_MSMActivity_nativeTouch(
+    JNIEnv* env,jclass,jint phase,jfloat x,jfloat y) {
+    try {runtime->world().touch(phase,x,y);}
+    catch(const std::exception& e){report(env,e);}
+}

@@ -69,9 +69,9 @@ The server is packaged as Java source in the APK, and is stopped on
 activity destruction. Tests run on the host JDK without Android.
 After auth, the native game loads Plant Island and renders its Rev 1
 composition into a small Hydra software framebuffer displayed by Android.
-This is a local preview transition, not recovered original SFS login.
-serverIp is a placeholder for the local endpoint; no SmartFox listener
-or world state protocol is implemented yet. Facebook, email and Game
+The next stage now connects to the embedded SFS2X binary server with a local
+session adaptation. See [SFS.md](SFS.md) for wire framing and world commands.
+The original production login schema is still not fully recovered. Facebook, email and Game
 Center account features remain unsupported; no actual third-party
 credentials should be entered. Original authentication used HTTPS; the
 local implementation uses HTTP only on the loopback interface.
