@@ -70,3 +70,8 @@ extern "C" JNIEXPORT void JNICALL Java_com_bigbluebubble_msm1_MSMActivity_native
                                                                                      jclass) {
     game.reset();
 }
+
+extern "C" JNIEXPORT jfloat JNICALL Java_com_bigbluebubble_msm1_MSMActivity_nativeLoadingProgress(
+    JNIEnv*, jclass) {
+    return game ? game->loadingProgress() : 0.f;
+}

@@ -4,9 +4,7 @@ import android.app.Activity;
 import android.os.Bundle;
 import android.view.Choreographer;
 import android.view.View;
-import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.FrameLayout;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.view.Gravity;
@@ -24,6 +22,9 @@ public final class MSMActivity extends Activity {
     private static native void nativePause();
     private static native void nativeResume();
     private static native void nativeStop();
+    private static native float nativeLoadingProgress();
+    private LoadingView loadingView;
+    private android.media.MediaPlayer loadingMusic;
 
     private boolean started;
     private boolean foreground;
@@ -37,6 +38,10 @@ public final class MSMActivity extends Activity {
         lastFrame = now;
         try {
             nativeTick(dt);
+            if (loadingView != null) {
+                loadingView.progress = nativeLoadingProgress();
+                loadingView.invalidate();
+            }
             Choreographer.getInstance().postFrameCallback(frame);
         } catch (RuntimeException error) {
             fail(error);
@@ -114,21 +119,17 @@ public final class MSMActivity extends Activity {
             File root = installAssets();
             nativeStart(root.getAbsolutePath(), new File(getFilesDir(), "saves").getAbsolutePath());
             started = true;
-            FrameLayout content = new FrameLayout(this);
-            content.setBackgroundColor(Color.BLACK);
-            ImageView art = new ImageView(this);
-            art.setImageBitmap(BitmapFactory.decodeFile(
-                new File(root, "data/gfx/menu/logging_in.png").getAbsolutePath()));
-            art.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            content.addView(art, new FrameLayout.LayoutParams(-1, -1));
-            TextView label = new TextView(this);
-            label.setText("MSM 1.0.2 — native startup test");
-            label.setTextColor(Color.WHITE);
-            label.setBackgroundColor(0x99000000);
-            label.setPadding(16, 8, 16, 8);
-            FrameLayout.LayoutParams caption =
-                new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-            content.addView(label, caption);
+            loadingView = new LoadingView(root);
+            try {
+                loadingMusic = new android.media.MediaPlayer();
+                loadingMusic.setDataSource(new File(root, "data/audio/music/loading_music.mp3").getAbsolutePath());
+                loadingMusic.setLooping(true);
+                loadingMusic.prepare();
+            } catch (Exception error) {
+                releaseMusic();
+                android.util.Log.w("MSM1", "Loading music unavailable", error);
+            }
+            View content = loadingView;
             content.addOnLayoutChangeListener((v, left, top, right, bottom, ol, ot, or, ob) -> {
                 if (started) {
                     try {
@@ -144,7 +145,50 @@ public final class MSMActivity extends Activity {
         }
     }
 
+    private final class LoadingView extends View {
+        private final android.graphics.Bitmap background, bar;
+        private final android.graphics.Paint paint = new android.graphics.Paint(3);
+        float progress;
+        LoadingView(File root) {
+            super(MSMActivity.this);
+            background = BitmapFactory.decodeFile(new File(root, "data/gfx/menu/logging_in.png").getAbsolutePath());
+            bar = BitmapFactory.decodeFile(new File(root, "data/gfx/menu/loading_bar_full.png").getAbsolutePath());
+        }
+        @Override
+        protected void onDraw(android.graphics.Canvas canvas) {
+            canvas.drawColor(Color.BLACK);
+            float scale = getWidth() / 960f;
+            float x = getWidth() / 2f, y = getHeight() / 2f;
+            draw(canvas, background, x, y, scale);
+            // Original load_full.xml uses offsets (13,9), width-based HUD scale,
+            // and a bottom-up mask with a 25% / 75% phase split.
+            if (bar != null && progress < 1f) {
+                float cx = x + 13 * scale, cy = y + 9 * scale;
+                float w = bar.getWidth() * scale, h = bar.getHeight() * scale;
+                int saved = canvas.save();
+                canvas.clipRect(cx - w / 2, cy + h / 2 - h * progress, cx + w / 2, cy + h / 2);
+                draw(canvas, bar, cx, cy, scale);
+                canvas.restoreToCount(saved);
+            }
+        }
+        private void draw(android.graphics.Canvas canvas, android.graphics.Bitmap image,
+                          float x, float y, float scale) {
+            if (image == null)
+                return;
+            float w = image.getWidth() * scale, h = image.getHeight() * scale;
+            canvas.drawBitmap(image, null, new android.graphics.RectF(x-w/2, y-h/2, x+w/2, y+h/2), paint);
+        }
+    }
+
+    private void releaseMusic() {
+        if (loadingMusic != null) {
+            loadingMusic.release();
+            loadingMusic = null;
+        }
+    }
+
     private void fail(Throwable error) {
+        releaseMusic();
         Choreographer.getInstance().removeFrameCallback(frame);
         if (started)
             nativeStop();
@@ -164,6 +208,8 @@ public final class MSMActivity extends Activity {
         lastFrame = 0;
         if (started) {
             nativeResume();
+            if (loadingMusic != null)
+                loadingMusic.start();
             Choreographer.getInstance().postFrameCallback(frame);
         }
     }
@@ -171,6 +217,8 @@ public final class MSMActivity extends Activity {
     @Override
     protected void onPause() {
         foreground = false;
+        if (loadingMusic != null)
+            loadingMusic.pause();
         Choreographer.getInstance().removeFrameCallback(frame);
         if (started)
             nativePause();
@@ -179,6 +227,7 @@ public final class MSMActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        releaseMusic();
         Choreographer.getInstance().removeFrameCallback(frame);
         if (started)
             nativeStop();

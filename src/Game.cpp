@@ -5,7 +5,8 @@
 #include <stdexcept>
 
 namespace msm {
-    Game::Game(const std::filesystem::path& assets, const std::filesystem::path& saves) {
+    Game::Game(const std::filesystem::path& assets, const std::filesystem::path& saves)
+        : startup_(assets / "data") {
         const auto missing = missingAssets(assets);
         if (!missing.empty())
             throw std::runtime_error("Missing original asset: " + missing.front());
@@ -28,8 +29,10 @@ namespace msm {
     }
 
     void Game::tick(float dt) {
-        if (!paused_ && std::isfinite(dt) && dt >= 0)
+        if (!paused_ && std::isfinite(dt) && dt >= 0) {
             engine_.Tick(dt > 0.1f ? 0.1f : dt);
+            startup_.tickStartup(engine_.resources());
+        }
     }
 
     void Game::pause() {

@@ -10,13 +10,20 @@ import zipfile
 
 REQUIRED = {
     "data/xml_bin/game_manifest.bin",
+    "data/xml_bin/market_manifest.bin",
+    "data/xml_bin/world_player_manifest.bin",
+    "data/xml_bin/world_friend_manifest.bin",
+    "data/gfx/menu/loading_bar_full.png",
+    "data/audio/music/loading_music.mp3",
+    "data/menus/load_full.xml",
+    "data/menus/login_base.xml",
     "data/audio/music/world01.mid",
     "data/audio/music/world02.mid",
     "data/audio/music/world03.mid",
     "data/gfx/menu/logging_in.png",
     "data/text/en.utf8",
 }
-ROOTS = {"audio", "font", "gfx", "particles", "text", "www", "xml", "xml_bin"}
+ROOTS = {"audio", "font", "gfx", "particles", "text", "www", "xml", "xml_bin", "xml_resources", "menus", "menu_templates"}
 
 
 def stage(source, destination):

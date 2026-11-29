@@ -4,7 +4,7 @@ Native source reconstruction of the early iOS version of My Singing Monsters usi
 
 ## Status
 
-The initial Android project boots a native Hydra startup harness, validates the original assets and displays the recovered login artwork. It does not yet implement the original login, loading sequence, islands, monster behavior, MIDI playback or multiplayer.
+The native startup path decodes the original resource manifests, preloads the six game textures and retains the original animation bytes. Android presents the loading artwork, progress mask and original loading music. It does not yet implement the full original login, loading sequence, islands, monster behavior, MIDI playback or multiplayer.
 
 ## Build
 

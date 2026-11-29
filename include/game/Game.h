@@ -1,5 +1,6 @@
 #pragma once
 #include "sys/EngineAndroid.h"
+#include "game/GameStartup.h"
 #include <filesystem>
 
 namespace msm {
@@ -12,9 +13,11 @@ namespace msm {
         void tick(float dt);
         void pause();
         void resume();
+        float loadingProgress() const { return startup_.completion(); }
 
       private:
         sys::EngineAndroid engine_;
+        GameStartup startup_;
         bool paused_ = false;
     };
 } // namespace msm

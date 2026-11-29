@@ -8,8 +8,15 @@ int main(int argc, char** argv) {
     msm::Game game(argv[1], std::filesystem::temp_directory_path() / "msm1-startup-test");
     game.resize(960, 640);
     game.tick(1.f / 60);
+    if (game.loadingProgress() != 0.25f)
+        throw std::runtime_error("Manifest loading phase failed");
     game.pause();
     game.tick(1.f / 60);
+    if (game.loadingProgress() != 0.25f)
+        throw std::runtime_error("Loading advanced while paused");
     game.resume();
-    game.tick(1.f / 60);
+    for (int i = 0; i < 8; ++i)
+        game.tick(1.f / 60);
+    if (game.loadingProgress() != 1.f)
+        throw std::runtime_error("Native game preload did not finish");
 }
