@@ -30,7 +30,8 @@ void GameStartup::tickStartup(sys::res::ResourceManager& resources) {
             auto animation = game::LoaderAEAnim::load(resources, root_, entry.name);
             for (const auto& image : animation->images)
                 if (std::filesystem::path(image.path).extension() == ".xml")
-                    retained_.push_back(game::LoaderSpriteSheet::load(resources, root_, image.path));
+                    retained_.push_back(
+                        game::LoaderSpriteSheet::load(resources, root_, image.path));
             retained_.push_back(std::move(animation));
         } else {
             throw std::runtime_error("Unimplemented startup resource group");

@@ -6,17 +6,19 @@ namespace game {
     namespace {
         std::filesystem::path relative(const std::string& name) {
             std::filesystem::path path(name);
-            if (name.empty() || path.is_absolute() || name.find_first_of("\\:") != std::string::npos)
+            if (name.empty() || path.is_absolute() ||
+                name.find_first_of("\\:") != std::string::npos)
                 throw std::runtime_error("Invalid resource path: " + name);
             for (const auto& part : path)
                 if (part == "..")
                     throw std::runtime_error("Invalid resource path: " + name);
             return path;
         }
-    }
-    std::shared_ptr<sys::res::ResourceSpriteSheet> LoaderSpriteSheet::load(
-        sys::res::ResourceManager& resources, const std::filesystem::path& root,
-        const std::string& name) {
+    } // namespace
+
+    std::shared_ptr<sys::res::ResourceSpriteSheet>
+    LoaderSpriteSheet::load(sys::res::ResourceManager& resources, const std::filesystem::path& root,
+                            const std::string& name) {
         auto path = relative(name);
         if (path.parent_path().empty())
             path = "xml_resources" / path;
@@ -24,9 +26,10 @@ namespace game {
             return sys::res::ResourceSpriteSheet::Create(root / path);
         });
     }
-    std::shared_ptr<sys::res::ResourceAEAnim> LoaderAEAnim::load(
-        sys::res::ResourceManager& resources, const std::filesystem::path& root,
-        const std::string& name) {
+
+    std::shared_ptr<sys::res::ResourceAEAnim>
+    LoaderAEAnim::load(sys::res::ResourceManager& resources, const std::filesystem::path& root,
+                       const std::string& name) {
         auto path = relative(name);
         if (path.parent_path().empty())
             path = "xml_bin" / path;
@@ -34,4 +37,4 @@ namespace game {
             return sys::res::ResourceAEAnim::Create(root / path, sys::res::AEFormat::MSM2012);
         });
     }
-}
+} // namespace game

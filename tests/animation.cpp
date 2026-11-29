@@ -5,10 +5,12 @@
 #include <stdexcept>
 
 namespace fs = std::filesystem;
+
 void check(bool value, const std::string& reason) {
     if (!value)
         throw std::runtime_error(reason);
 }
+
 int main(int argc, char** argv) {
     if (argc != 2)
         throw std::runtime_error("Provide staged original data");
@@ -35,7 +37,8 @@ int main(int argc, char** argv) {
         if (item.path().extension() != ".bin")
             continue;
         try {
-            auto decoded = sys::res::ResourceAEAnim::Create(item.path(), sys::res::AEFormat::MSM2012);
+            auto decoded =
+                sys::res::ResourceAEAnim::Create(item.path(), sys::res::AEFormat::MSM2012);
             if (!decoded.comps.empty())
                 ++count;
         } catch (const std::runtime_error&) {
