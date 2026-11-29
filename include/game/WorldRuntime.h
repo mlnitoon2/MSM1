@@ -30,9 +30,18 @@ namespace game {
 
         std::string takeNotice();
         void back();
-        size_t tileCount()const{return grid_.count();}
-        size_t contextCount()const{return context_.buttons.size();}
-        std::pair<int,int> firstPlacement()const{return *grid_.placementPixels().begin();}
+
+        size_t tileCount() const {
+            return grid_.count();
+        }
+
+        size_t contextCount() const {
+            return context_.buttons.size();
+        }
+
+        std::pair<int, int> firstPlacement() const {
+            return *grid_.placementPixels().begin();
+        }
 
       private:
         struct Monster {
@@ -57,9 +66,9 @@ namespace game {
         std::shared_ptr<sys::res::ResourceSpriteSheet> buttons_;
         std::shared_ptr<sys::gfx::Image> buttonImage_;
         std::unique_ptr<sys::menu_redux::MenuRuntime> popup_;
-        std::string popupName_,pendingMenu_;
-        bool viewMode_=false;
-        int contextTouch_=-1;
+        std::string popupName_, pendingMenu_;
+        bool viewMode_ = false;
+        int contextTouch_ = -1;
         std::map<int, Monster> monsters_;
         std::vector<std::string> audio_;
         std::string selected_, notice_;
@@ -72,8 +81,8 @@ namespace game {
         void initHud();
         void cue(const MidiNote& note);
         void openMenu(const std::string& name);
-        void initMenu(sys::menu_redux::MenuRuntime& menu,const std::string& name);
+        void initMenu(sys::menu_redux::MenuRuntime& menu, const std::string& name);
         void submitContext(sys::gfx::GfxManager& manager);
-        int contextHit(float x,float y)const;
+        int contextHit(float x, float y) const;
     };
 } // namespace game

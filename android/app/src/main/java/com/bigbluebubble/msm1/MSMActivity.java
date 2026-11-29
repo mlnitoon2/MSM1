@@ -244,7 +244,10 @@ public final class MSMActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if(authenticated)nativeBack();else super.onBackPressed();
+        if (authenticated)
+            nativeBack();
+        else
+            super.onBackPressed();
     }
 
     private void playCue(String cue) {
@@ -288,12 +291,15 @@ public final class MSMActivity extends Activity {
 
         private boolean pinch;
         private final android.view.ScaleGestureDetector scaling;
+
         IslandView() {
             super(MSMActivity.this);
-            scaling=new android.view.ScaleGestureDetector(MSMActivity.this,
-                new android.view.ScaleGestureDetector.SimpleOnScaleGestureListener(){
-                    @Override public boolean onScale(android.view.ScaleGestureDetector d){
-                        nativeZoom(d.getScaleFactor());return true;
+            scaling = new android.view.ScaleGestureDetector(MSMActivity.this,
+                new android.view.ScaleGestureDetector.SimpleOnScaleGestureListener() {
+                    @Override
+                    public boolean onScale(android.view.ScaleGestureDetector d) {
+                        nativeZoom(d.getScaleFactor());
+                        return true;
                     }
                 });
         }
@@ -301,13 +307,17 @@ public final class MSMActivity extends Activity {
         @Override
         public boolean onTouchEvent(android.view.MotionEvent event) {
             scaling.onTouchEvent(event);
-            if(event.getPointerCount()>1){
-                if(!pinch){nativeTouch(3,0,0);pinch=true;}
+            if (event.getPointerCount() > 1) {
+                if (!pinch) {
+                    nativeTouch(3, 0, 0);
+                    pinch = true;
+                }
                 return true;
             }
-            if(pinch){
-                if(event.getActionMasked()==android.view.MotionEvent.ACTION_UP||
-                   event.getActionMasked()==android.view.MotionEvent.ACTION_CANCEL)pinch=false;
+            if (pinch) {
+                if (event.getActionMasked() == android.view.MotionEvent.ACTION_UP
+                    || event.getActionMasked() == android.view.MotionEvent.ACTION_CANCEL)
+                    pinch = false;
                 return true;
             }
             float scale = Math.min(getWidth() / 640f, getHeight() / 320f);

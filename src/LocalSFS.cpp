@@ -181,12 +181,13 @@ namespace network {
             std::set<std::string> catalog;
             std::vector<Monster> monsters;
             SFSObjectWrapper libraries;
-            std::set<std::pair<int,int>> placement;
+            std::set<std::pair<int, int>> placement;
             int32_t nextId = 1;
 
-            World(std::filesystem::path file, std::set<std::string> allowed,
-                  SFSObjectWrapper db, std::set<std::pair<int,int>> cells)
-                : path(std::move(file)), catalog(std::move(allowed)),libraries(std::move(db)),placement(std::move(cells)) {
+            World(std::filesystem::path file, std::set<std::string> allowed, SFSObjectWrapper db,
+                  std::set<std::pair<int, int>> cells)
+                : path(std::move(file)), catalog(std::move(allowed)), libraries(std::move(db)),
+                  placement(std::move(cells)) {
                 if (!std::filesystem::exists(path))
                     return;
                 if (std::filesystem::file_size(path) > 1024 * 1024)
@@ -209,25 +210,36 @@ namespace network {
                         !catalog.count(m.type))
                         throw std::runtime_error("Invalid local monster data");
                     // Migrate old preview positions to the closest available original tile.
-                    if(!valid(m.x,m.y,-1)&&!placement.empty()){
-                        int best=INT32_MAX;std::pair<int,int> chosen{};
-                        for(const auto& cell:placement)if(valid(cell.first,cell.second,-1)){
-                            int dx=cell.first-m.x,dy=cell.second-m.y;
-                            int distance=dx*dx+dy*dy;if(distance<best){best=distance;chosen=cell;}
-                        }
-                        if(best==INT32_MAX)throw std::runtime_error("No free tile for saved monster");
-                        m.x=chosen.first;m.y=chosen.second;
+                    if (!valid(m.x, m.y, -1) && !placement.empty()) {
+                        int best = INT32_MAX;
+                        std::pair<int, int> chosen{};
+                        for (const auto& cell : placement)
+                            if (valid(cell.first, cell.second, -1)) {
+                                int dx = cell.first - m.x, dy = cell.second - m.y;
+                                int distance = dx * dx + dy * dy;
+                                if (distance < best) {
+                                    best = distance;
+                                    chosen = cell;
+                                }
+                            }
+                        if (best == INT32_MAX)
+                            throw std::runtime_error("No free tile for saved monster");
+                        m.x = chosen.first;
+                        m.y = chosen.second;
                     }
-                    if(!valid(m.x,m.y,-1))throw std::runtime_error("Invalid local monster position");
+                    if (!valid(m.x, m.y, -1))
+                        throw std::runtime_error("Invalid local monster position");
                     monsters.push_back(m);
                     nextId = std::max(nextId, m.id + 1);
                 }
             }
 
             bool valid(int32_t x, int32_t y, int32_t ignore) const {
-                if(placement.empty()){
-                    if(x<30||x>610||y<60||y>285)return false;
-                }else if(!placement.count({x,y}))return false;
+                if (placement.empty()) {
+                    if (x < 30 || x > 610 || y < 60 || y > 285)
+                        return false;
+                } else if (!placement.count({x, y}))
+                    return false;
                 for (const auto& m : monsters)
                     if (m.id != ignore && (x - m.x) * (x - m.x) + (y - m.y) * (y - m.y) < 20 * 20)
                         return false;
@@ -276,9 +288,9 @@ namespace network {
             }
 
             SFSObjectWrapper dispatch(const std::string& cmd, const SFSObjectWrapper& p) {
-                if(cmd=="libs"){
-                    auto response=libraries;
-                    response.put("ok",true);
+                if (cmd == "libs") {
+                    auto response = libraries;
+                    response.put("ok", true);
                     // The request's last_updated is a long in the ARM client.
                     // Always return the local tables until incremental updates are reconstructed.
                     return response;
@@ -323,8 +335,9 @@ namespace network {
         std::thread worker;
 
         Impl(const std::filesystem::path& save, std::string token, std::set<std::string> catalog,
-             SFSObjectWrapper libraries,std::set<std::pair<int,int>> placement)
-            : world(save, std::move(catalog),std::move(libraries),std::move(placement)), session(std::move(token)) {
+             SFSObjectWrapper libraries, std::set<std::pair<int, int>> placement)
+            : world(save, std::move(catalog), std::move(libraries), std::move(placement)),
+              session(std::move(token)) {
             if (session.empty())
                 throw std::invalid_argument("Missing local auth session");
             auto listener = tcp();
@@ -448,10 +461,10 @@ namespace network {
     };
 
     LocalSFS::LocalSFS(const std::filesystem::path& save, std::string session,
-                       std::set<std::string> catalog,sfs::SFSObjectWrapper libraries,
-                       std::set<std::pair<int,int>> placement)
+                       std::set<std::string> catalog, sfs::SFSObjectWrapper libraries,
+                       std::set<std::pair<int, int>> placement)
         : impl_(std::make_unique<Impl>(save, std::move(session), std::move(catalog),
-                                      std::move(libraries),std::move(placement))) {}
+                                       std::move(libraries), std::move(placement))) {}
 
     LocalSFS::~LocalSFS() = default;
 

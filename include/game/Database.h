@@ -5,5 +5,5 @@
 
 namespace game::db {
     sfs::SFSObjectWrapper buildLibraries(const std::filesystem::path& data);
-    std::set<std::string> islandCatalog(const sfs::SFSObjectWrapper& libs,unsigned island);
-}
+    std::set<std::string> islandCatalog(const sfs::SFSObjectWrapper& libs, unsigned island);
+} // namespace game::db

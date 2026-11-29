@@ -13,8 +13,9 @@ int main() {
         ("msm-sfs-" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
     {
         network::LocalSFS server(path, "test-local-session", {"C", "E"});
-        sfs::SFSObjectWrapper libRequest;libRequest.put("last_updated",int64_t(0));
-        check(server.request("libs",libRequest).getBool("ok"));
+        sfs::SFSObjectWrapper libRequest;
+        libRequest.put("last_updated", int64_t(0));
+        check(server.request("libs", libRequest).getBool("ok"));
         auto initial = server.request("gs_player");
         check(initial.getBool("ok") && initial.getSFSArray("monsters")->size() == 0);
         sfs::SFSObjectWrapper p;

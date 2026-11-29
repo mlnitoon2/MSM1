@@ -26,12 +26,12 @@ int main(int argc, char** argv) {
         throw std::runtime_error("Local auth transition failed");
     if (game.world().catalog().find("C") == std::string::npos)
         throw std::runtime_error("Missing original monster C");
-    if(game.world().tileCount()!=950||game.world().contextCount()!=4)
+    if (game.world().tileCount() != 950 || game.world().contextCount() != 4)
         throw std::runtime_error("Original grid/context inventory mismatch");
-    auto point=game.world().firstPlacement();
+    auto point = game.world().firstPlacement();
     game.world().select("C");
-    game.world().touch(0,point.first,point.second);
-    game.world().touch(2,point.first,point.second);
+    game.world().touch(0, point.first, point.second);
+    game.world().touch(2, point.first, point.second);
     if (game.world().monsterCount() != 1)
         throw std::runtime_error("Local placement failed");
     game.tick(1.f / 60);
