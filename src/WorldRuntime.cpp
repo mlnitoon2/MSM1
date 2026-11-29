@@ -110,7 +110,7 @@ namespace game {
             for (auto& c : n.children)
                 self(self, c);
         };
-        xml=menu.createTemplates(xml);
+        xml = menu.createTemplates(xml);
         normalize(normalize, xml);
         if (name == "hud") {
             const std::set<std::string> supported{"XpBarBacking",   "XpBar",       "CoinCounter",
@@ -121,23 +121,28 @@ namespace game {
                                [&](const auto& n) { return !supported.count(n.attr("name")); }),
                 xml.children.end());
         }
-        menu.scaledNineSliceBorders=true;
-        menu.animationFormat=sys::res::AEFormat::Rev1;
-        menu.setLayerOrder("HUD",1);
-        menu.setLayerOrder("PopUps",2);
-        menu.setLayerOrder("MidPopUps",3);
-        menu.setLayerOrder("FrontPopUps",4);
+        menu.scaledNineSliceBorders = true;
+        menu.animationFormat = sys::res::AEFormat::Rev1;
+        menu.setLayerOrder("HUD", 1);
+        menu.setLayerOrder("PopUps", 2);
+        menu.setLayerOrder("MidPopUps", 3);
+        menu.setLayerOrder("FrontPopUps", 4);
         menu.load(xml);
         menu.resize(640, 320);
         sys::script::LuaScript2 lua(menu);
         lua.setLocalization(&strings_);
-        using Property=sys::menu_redux::Property;
-        lua.bindGameFunction("msmHudScale",[](const auto&)->Property{return 640.0/960.0;});
-        lua.bindGameFunction("msmPlayerCoins",[this](const auto&)->Property{return double(coins_);});
-        lua.bindGameFunction("msmPlayerDiamonds",[this](const auto&)->Property{return double(diamonds_);});
-        lua.bindGameFunction("msmPlayerFood",[this](const auto&)->Property{return double(food_);});
-        lua.bindGameFunction("msmPlayerLevel",[this](const auto&)->Property{return double(level_);});
-        lua.bindGameFunction("msmPlayerXP",[this](const auto&)->Property{return double(xp_%100);});
+        using Property = sys::menu_redux::Property;
+        lua.bindGameFunction("msmHudScale", [](const auto&) -> Property { return 640.0 / 960.0; });
+        lua.bindGameFunction("msmPlayerCoins",
+                             [this](const auto&) -> Property { return double(coins_); });
+        lua.bindGameFunction("msmPlayerDiamonds",
+                             [this](const auto&) -> Property { return double(diamonds_); });
+        lua.bindGameFunction("msmPlayerFood",
+                             [this](const auto&) -> Property { return double(food_); });
+        lua.bindGameFunction("msmPlayerLevel",
+                             [this](const auto&) -> Property { return double(level_); });
+        lua.bindGameFunction("msmPlayerXP",
+                             [this](const auto&) -> Property { return double(xp_ % 100); });
         lua.run(R"lua(
             game.hudScale=lua_sys.msmHudScale
             game.playerCoins=lua_sys.msmPlayerCoins
@@ -223,7 +228,7 @@ namespace game {
                 return true;
             // The portable literal adapter does not evaluate nested game expressions.
             // Use the original expressions from onInit, including arithmetic scale.
-            m.applyLiteralProperties(id,m.localizeText);
+            m.applyLiteralProperties(id, m.localizeText);
             auto it = n.events.find("onInit");
             if (it != n.events.end()) {
                 auto source = it->second.source;
@@ -247,18 +252,25 @@ namespace game {
                 }
                 // Evaluate original component initialization on the actual Lua
                 // adapter. Element-level gameplay scripts still need their SWIG bindings.
-                if(!n.isElement()&&m.script){
-                    try{m.script(m,id,it->second);}catch(const std::exception& e){
-                        if(m.diagnostics.size()<512)m.diagnostics.push_back(n.name+": "+e.what());
+                if (!n.isElement() && m.script) {
+                    try {
+                        m.script(m, id, it->second);
+                    } catch (const std::exception& e) {
+                        if (m.diagnostics.size() < 512)
+                            m.diagnostics.push_back(n.name + ": " + e.what());
                     }
                 }
-                if(n.type=="textComponent"&&n.text("font").empty())
-                    n.set("font",std::string(source.find("getTitleFont")!=std::string::npos?"font_Cooper_70":"font_main_MSM"));
-                for(auto key:{"spriteName","sheetName","animationName","composition","layer","text"}){
-                    auto value=n.text(key);
-                    if(value.size()>=2&&value.front()==39&&value.back()==39)
-                        n.set(key,value.substr(1,value.size()-2));
-                    else if(!value.empty()&&value.front()==36)n.set(key,std::string());
+                if (n.type == "textComponent" && n.text("font").empty())
+                    n.set("font", std::string(source.find("getTitleFont") != std::string::npos
+                                                  ? "font_Cooper_70"
+                                                  : "font_main_MSM"));
+                for (auto key :
+                     {"spriteName", "sheetName", "animationName", "composition", "layer", "text"}) {
+                    auto value = n.text(key);
+                    if (value.size() >= 2 && value.front() == 39 && value.back() == 39)
+                        n.set(key, value.substr(1, value.size() - 2));
+                    else if (!value.empty() && value.front() == 36)
+                        n.set(key, std::string());
                 }
             }
             if (n.type == "ninesliceComponent" &&
@@ -308,7 +320,8 @@ namespace game {
             if (n.type == "spriteComponent" && n.name == "Sprite" && owner == "bg") {
                 n.set("width", 640.0);
                 n.set("height", 320.0);
-                n.set("scaleX",1.0);n.set("scaleY",1.0);
+                n.set("scaleX", 1.0);
+                n.set("scaleY", 1.0);
             }
             return true;
         };
@@ -358,13 +371,18 @@ namespace game {
             if (auto id = menu.find(menu.root(), "ShareButton"))
                 menu.node(id).set("visible", 0.0);
         }
-        for(const auto& node:menu.nodes()){
-            if(node.type!="touchComponent")continue;
-            auto owner=menu.owner(node.id);auto& touch=menu.node(node.id);
-            for(auto visualName:{"UpSprite","Sprite","Text","ButtonLabel"}){
-                if(auto visual=menu.find(owner,visualName)){
-                    auto layer=menu.layerOrder(visual);
-                    if(layer){touch.set("layer",double(layer));break;}
+        for (const auto& node : menu.nodes()) {
+            if (node.type != "touchComponent")
+                continue;
+            auto owner = menu.owner(node.id);
+            auto& touch = menu.node(node.id);
+            for (auto visualName : {"UpSprite", "Sprite", "Text", "ButtonLabel"}) {
+                if (auto visual = menu.find(owner, visualName)) {
+                    auto layer = menu.layerOrder(visual);
+                    if (layer) {
+                        touch.set("layer", double(layer));
+                        break;
+                    }
                 }
             }
         }
@@ -594,11 +612,11 @@ namespace game {
         // Rev 1 composition positions already use the 3744x1872 canvas.
         // The centered flag does not authorize an extra half-canvas translation.
         manager.setLayerOffset(0);
-        island_.submitBackground(manager,camera*map);
+        island_.submitBackground(manager, camera * map);
         manager.setLayerOffset(4);
-        grid_.submit(manager,camera*map);
+        grid_.submit(manager, camera * map);
         manager.setLayerOffset(8);
-        island_.submitForeground(manager,camera*map);
+        island_.submitForeground(manager, camera * map);
         std::vector<const Monster*> sorted;
         for (const auto& p : monsters_)
             sorted.push_back(&p.second);
@@ -878,19 +896,28 @@ namespace game {
             def.name = "template";
             def.attributes["type"] = "template_storeitem";
             def.attributes["name"] = "storeItem" + std::to_string(storeCards_.size());
-            auto expanded=menu.createTemplates(def);
-            auto normalizeCard=[&](auto&& self,sys::res::XmlNode& n)->void{
-                auto fix=[](std::string& value){
-                    for(const auto& pair:{std::pair<std::string,std::string>{"lua_sys.screenWidth()","screenWidth()"},
-                        {"lua_sys.screenHeight()","screenHeight()"},{"game.hudScale()","(screenWidth()/960.0)"}}){
-                        size_t p=0;while((p=value.find(pair.first,p))!=std::string::npos){value.replace(p,pair.first.size(),pair.second);p+=pair.second.size();}
+            auto expanded = menu.createTemplates(def);
+            auto normalizeCard = [&](auto&& self, sys::res::XmlNode& n) -> void {
+                auto fix = [](std::string& value) {
+                    for (const auto& pair : {std::pair<std::string, std::string>{
+                                                 "lua_sys.screenWidth()", "screenWidth()"},
+                                             {"lua_sys.screenHeight()", "screenHeight()"},
+                                             {"game.hudScale()", "(screenWidth()/960.0)"}}) {
+                        size_t p = 0;
+                        while ((p = value.find(pair.first, p)) != std::string::npos) {
+                            value.replace(p, pair.first.size(), pair.second);
+                            p += pair.second.size();
+                        }
                     }
                 };
-                for(auto& attr:n.attributes)fix(attr.second);
-                fix(n.text);for(auto& child:n.children)self(self,child);
+                for (auto& attr : n.attributes)
+                    fix(attr.second);
+                fix(n.text);
+                for (auto& child : n.children)
+                    self(self, child);
             };
-            normalizeCard(normalizeCard,expanded);
-            auto card=menu.appendTemplate(parent,expanded);
+            normalizeCard(normalizeCard, expanded);
+            auto card = menu.appendTemplate(parent, expanded);
             storeCards_[card] = type;
             auto& n = menu.node(card);
             n.set("width", 150.0);
