@@ -160,95 +160,147 @@ public final class MSMActivity extends Activity {
         try (android.content.res.AssetFileDescriptor afd =
                  getAssets().openFd("data/audio/music/loading_music.mp3")) {
             loadingMusic = new android.media.MediaPlayer();
-            loadingMusic.setDataSource(afd.getFileDescriptor(),afd.getStartOffset(),afd.getLength());
+            loadingMusic.setDataSource(
+                afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
             loadingMusic.setLooping(true);
-            loadingMusic.setOnPreparedListener(p -> {if(foreground && loadingMusic==p)p.start();});
-            loadingMusic.setOnErrorListener((p,w,e)->{releaseMusic();return true;});
+            loadingMusic.setOnPreparedListener(p -> {
+                if (foreground && loadingMusic == p)
+                    p.start();
+            });
+            loadingMusic.setOnErrorListener((p, w, e) -> {
+                releaseMusic();
+                return true;
+            });
             loadingMusic.prepareAsync();
-        } catch (Exception e) { releaseMusic(); }
+        } catch (Exception e) {
+            releaseMusic();
+        }
     }
 
     private void play() {
-        if (installing || playRequested || destroyed) return;
-        playRequested=true;
-        installing=true;
-        loadingView=new LoadingView();
-        titleView=null;
+        if (installing || playRequested || destroyed)
+            return;
+        playRequested = true;
+        installing = true;
+        loadingView = new LoadingView();
+        titleView = null;
         setContentView(loadingView);
-        new Thread(()->{
+        new Thread(() -> {
             try {
                 System.loadLibrary("msm1");
-                File root=installAssets();
-                runOnUiThread(()->{
-                    if(destroyed||isFinishing())return;
-                    try{
-                        originalRoot=root;
-                        authServer=new LocalAuthServer(new File(getFilesDir(),"local-auth"));
-                        nativeStart(root.getAbsolutePath(),new File(getFilesDir(),"saves").getAbsolutePath());
-                        started=true;installing=false;
-                        nativeResize(Math.max(1,loadingView.getWidth()),Math.max(1,loadingView.getHeight()));
-                        lastFrame=0;
-                        if(foreground)Choreographer.getInstance().postFrameCallback(frame);
-                    }catch(Exception|LinkageError error){fail(error);}
+                File root = installAssets();
+                runOnUiThread(() -> {
+                    if (destroyed || isFinishing())
+                        return;
+                    try {
+                        originalRoot = root;
+                        authServer = new LocalAuthServer(new File(getFilesDir(), "local-auth"));
+                        nativeStart(root.getAbsolutePath(),
+                            new File(getFilesDir(), "saves").getAbsolutePath());
+                        started = true;
+                        installing = false;
+                        nativeResize(Math.max(1, loadingView.getWidth()),
+                            Math.max(1, loadingView.getHeight()));
+                        lastFrame = 0;
+                        if (foreground)
+                            Choreographer.getInstance().postFrameCallback(frame);
+                    } catch (Exception | LinkageError error) {
+                        fail(error);
+                    }
                 });
-            } catch(Exception|LinkageError error){
-                runOnUiThread(()->{if(!destroyed&&!isFinishing())fail(error);});
+            } catch (Exception | LinkageError error) {
+                runOnUiThread(() -> {
+                    if (!destroyed && !isFinishing())
+                        fail(error);
+                });
             }
-        },"MSM1-AssetInstall").start();
+        }, "MSM1-AssetInstall").start();
     }
 
     private android.graphics.Bitmap packagedBitmap(String name) {
-        try(InputStream in=getAssets().open("data/"+name)){
+        try (InputStream in = getAssets().open("data/" + name)) {
             return BitmapFactory.decodeStream(in);
-        }catch(Exception e){throw new IllegalStateException("Missing title asset: "+name,e);}
+        } catch (Exception e) {
+            throw new IllegalStateException("Missing title asset: " + name, e);
+        }
     }
 
     private final class TitleView extends View {
-        private final android.graphics.Bitmap background=packagedBitmap("gfx/menu/logging_in.png");
+        private final android.graphics.Bitmap background =
+            packagedBitmap("gfx/menu/logging_in.png");
         private final android.graphics.Bitmap button;
-        private final android.graphics.Paint paint=new android.graphics.Paint(3);
-        private final android.graphics.RectF bounds=new android.graphics.RectF();
+        private final android.graphics.Paint paint = new android.graphics.Paint(3);
+        private final android.graphics.RectF bounds = new android.graphics.RectF();
         private boolean pressed;
-        TitleView(){
+
+        TitleView() {
             super(MSMActivity.this);
-            android.graphics.Bitmap atlas=packagedBitmap("gfx/menu/buttons01.png");
+            android.graphics.Bitmap atlas = packagedBitmap("gfx/menu/buttons01.png");
             // Original button_continue_green, rotated TexturePacker cell
             // from xml_resources/buttons01.xml (166,248,72,250).
-            android.graphics.Bitmap cell=android.graphics.Bitmap.createBitmap(atlas,166,248,72,250);
-            android.graphics.Matrix rotate=new android.graphics.Matrix();rotate.postRotate(-90);
-            button=android.graphics.Bitmap.createBitmap(cell,0,0,72,250,rotate,true);
+            android.graphics.Bitmap cell =
+                android.graphics.Bitmap.createBitmap(atlas, 166, 248, 72, 250);
+            android.graphics.Matrix rotate = new android.graphics.Matrix();
+            rotate.postRotate(-90);
+            button = android.graphics.Bitmap.createBitmap(cell, 0, 0, 72, 250, rotate, true);
             setContentDescription("Play My Singing Monsters");
             setClickable(true);
         }
-        @Override protected void onDraw(android.graphics.Canvas c){
+
+        @Override
+        protected void onDraw(android.graphics.Canvas c) {
             c.drawColor(Color.BLACK);
-            float scale=getWidth()/960f, x=getWidth()/2f,y=getHeight()/2f;
-            float w=background.getWidth()*scale,h=background.getHeight()*scale;
-            c.drawBitmap(background,null,new android.graphics.RectF(x-w/2,y-h/2,x+w/2,y+h/2),paint);
-            float bw=250*scale,bh=72*scale,cy=getHeight()-bh*.8f;
-            bounds.set(x-bw/2,cy-bh/2,x+bw/2,cy+bh/2);
-            paint.setAlpha(pressed?190:255);
-            c.drawBitmap(button,null,bounds,paint);paint.setAlpha(255);
+            float scale = getWidth() / 960f, x = getWidth() / 2f, y = getHeight() / 2f;
+            float w = background.getWidth() * scale, h = background.getHeight() * scale;
+            c.drawBitmap(background, null,
+                new android.graphics.RectF(x - w / 2, y - h / 2, x + w / 2, y + h / 2), paint);
+            float bw = 250 * scale, bh = 72 * scale, cy = getHeight() - bh * .8f;
+            bounds.set(x - bw / 2, cy - bh / 2, x + bw / 2, cy + bh / 2);
+            paint.setAlpha(pressed ? 190 : 255);
+            c.drawBitmap(button, null, bounds, paint);
+            paint.setAlpha(255);
             paint.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-            paint.setTextSize(34*scale);paint.setTextAlign(android.graphics.Paint.Align.CENTER);
-            paint.setColor(Color.WHITE);paint.setShadowLayer(2*scale,0,2*scale,Color.BLACK);
-            c.drawText("Play",x,cy-(paint.ascent()+paint.descent())/2,paint);
+            paint.setTextSize(34 * scale);
+            paint.setTextAlign(android.graphics.Paint.Align.CENTER);
+            paint.setColor(Color.WHITE);
+            paint.setShadowLayer(2 * scale, 0, 2 * scale, Color.BLACK);
+            c.drawText("Play", x, cy - (paint.ascent() + paint.descent()) / 2, paint);
             paint.clearShadowLayer();
         }
-        @Override public boolean onTouchEvent(android.view.MotionEvent e){
-            switch(e.getActionMasked()){
+
+        @Override
+        public boolean onTouchEvent(android.view.MotionEvent e) {
+            switch (e.getActionMasked()) {
                 case android.view.MotionEvent.ACTION_DOWN:
-                    pressed=bounds.contains(e.getX(),e.getY());invalidate();return pressed;
+                    pressed = bounds.contains(e.getX(), e.getY());
+                    invalidate();
+                    return pressed;
                 case android.view.MotionEvent.ACTION_MOVE:
-                    pressed=bounds.contains(e.getX(),e.getY());invalidate();return true;
+                    pressed = bounds.contains(e.getX(), e.getY());
+                    invalidate();
+                    return true;
                 case android.view.MotionEvent.ACTION_UP:
-                    boolean click=pressed&&bounds.contains(e.getX(),e.getY());
-                    pressed=false;invalidate();if(click)performClick();return true;
-                case android.view.MotionEvent.ACTION_CANCEL:pressed=false;invalidate();return true;
-                default:return true;
+                    boolean click = pressed && bounds.contains(e.getX(), e.getY());
+                    pressed = false;
+                    invalidate();
+                    if (click)
+                        performClick();
+                    return true;
+                case android.view.MotionEvent.ACTION_CANCEL:
+                    pressed = false;
+                    invalidate();
+                    return true;
+                default:
+                    return true;
             }
         }
-        @Override public boolean performClick(){super.performClick();play();return true;}
+
+        @Override
+        public boolean performClick() {
+            super.performClick();
+            play();
+            return true;
+        }
     }
 
     private void beginAuth() {
@@ -368,12 +420,16 @@ public final class MSMActivity extends Activity {
                     p.start();
             });
             player.setOnErrorListener((p, w, e) -> {
-                if (ambience == p) {ambienceUnavailable=true;stopAmbience();}
+                if (ambience == p) {
+                    ambienceUnavailable = true;
+                    stopAmbience();
+                }
                 return true;
             });
             player.prepareAsync();
         } catch (Exception e) {
-            ambienceUnavailable=true;stopAmbience();
+            ambienceUnavailable = true;
+            stopAmbience();
         }
     }
 
@@ -486,8 +542,8 @@ public final class MSMActivity extends Activity {
 
         LoadingView() {
             super(MSMActivity.this);
-            background=packagedBitmap("gfx/menu/logging_in.png");
-            bar=packagedBitmap("gfx/menu/loading_bar_full.png");
+            background = packagedBitmap("gfx/menu/logging_in.png");
+            bar = packagedBitmap("gfx/menu/loading_bar_full.png");
         }
 
         @Override
@@ -553,7 +609,12 @@ public final class MSMActivity extends Activity {
         immersive();
         foreground = true;
         lastFrame = 0;
-        if(loadingMusic!=null)try{if(!loadingMusic.isPlaying())loadingMusic.start();}catch(IllegalStateException ignored){}
+        if (loadingMusic != null)
+            try {
+                if (!loadingMusic.isPlaying())
+                    loadingMusic.start();
+            } catch (IllegalStateException ignored) {
+            }
         if (started) {
             nativeResume();
 
@@ -565,7 +626,11 @@ public final class MSMActivity extends Activity {
     protected void onPause() {
         foreground = false;
         stopVoices();
-        if (loadingMusic != null)try{loadingMusic.pause();}catch(IllegalStateException ignored){}
+        if (loadingMusic != null)
+            try {
+                loadingMusic.pause();
+            } catch (IllegalStateException ignored) {
+            }
         Choreographer.getInstance().removeFrameCallback(frame);
         if (started)
             nativePause();
@@ -574,7 +639,7 @@ public final class MSMActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        destroyed=true;
+        destroyed = true;
         stopVoices();
         closeAuth();
         releaseMusic();
