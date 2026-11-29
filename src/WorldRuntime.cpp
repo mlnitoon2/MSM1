@@ -465,6 +465,16 @@ namespace game {
                 }
             }
         }
+        if(name=="options"){
+            // The full-screen fade's touch target must sit behind the checkbox.
+            if(auto fade=menu.find(menu.root(),"FadedBG"))
+                if(auto touch=menu.find(fade,"Touch"))menu.node(touch).set("enabled",0.0);
+            if(auto box=menu.find(menu.root(),"MuteAmbianceBox"))
+                if(auto touch=menu.find(box,"Touch")){
+                    menu.node(touch).set("enabled",1.0);
+                    menu.node(touch).set("layer",4.0);
+                }
+        }
         updateHud(menu);
         menu.solve();
         menu.reuseUnchangedLayout = true;
