@@ -8,13 +8,17 @@ void check(bool value) {
     if (!value)
         throw std::runtime_error("Manifest regression failed");
 }
+
 int main(int argc, char** argv) {
     std::vector<std::uint8_t> empty(24, 0);
     check(ResourceManifest::parse(empty).size() == 0);
     for (std::size_t i = 0; i < empty.size(); ++i) {
         bool rejected = false;
-        try { ResourceManifest::parse(std::vector<std::uint8_t>(empty.begin(), empty.begin() + i)); }
-        catch (const std::runtime_error&) { rejected = true; }
+        try {
+            ResourceManifest::parse(std::vector<std::uint8_t>(empty.begin(), empty.begin() + i));
+        } catch (const std::runtime_error&) {
+            rejected = true;
+        }
         check(rejected);
     }
     if (argc != 2)
@@ -26,7 +30,8 @@ int main(int argc, char** argv) {
     }
     auto gameManifest = ResourceManifest::read(dir / "game_manifest.bin");
     check(gameManifest.groups[0].size() == 6 && gameManifest.groups[1].size() == 1);
-    check(gameManifest.groups[0][0].name == "gfx/hud01" && gameManifest.groups[1][0].name == "stickers.bin");
+    check(gameManifest.groups[0][0].name == "gfx/hud01" &&
+          gameManifest.groups[1][0].name == "stickers.bin");
     auto market = ResourceManifest::read(dir / "market_manifest.bin");
     check(market.groups[0].size() == 8 && market.groups[1].size() == 27);
     for (auto name : {"world_player_manifest.bin", "world_friend_manifest.bin"}) {
@@ -37,7 +42,8 @@ int main(int argc, char** argv) {
         queue.prepare(dir, name);
         check(queue.count() == 8);
         int loaded = 0;
-        while (queue.load([&](auto, const auto&) { ++loaded; })) {}
+        while (queue.load([&](auto, const auto&) { ++loaded; })) {
+        }
         check(loaded == 8 && queue.completion() == 1.f);
     }
 }

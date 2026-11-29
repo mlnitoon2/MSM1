@@ -3,13 +3,12 @@
 #include <stdexcept>
 
 namespace game {
-    void LoadContext::prepare(const std::filesystem::path& directory,
-                              const std::string& manifest) {
+    void LoadContext::prepare(const std::filesystem::path& directory, const std::string& manifest) {
         std::vector<Job> jobs;
         std::set<std::string> active, visited;
         std::function<void(const std::string&)> visit = [&](const std::string& name) {
-            if (name.empty() || name.find_first_of("/\\:") != std::string::npos ||
-                name == "." || name == "..")
+            if (name.empty() || name.find_first_of("/\\:") != std::string::npos || name == "." ||
+                name == "..")
                 throw std::runtime_error("Unsafe manifest dependency: " + name);
             if (active.count(name))
                 throw std::runtime_error("Cyclic manifest dependency: " + name);
@@ -47,4 +46,4 @@ namespace game {
     float LoadContext::completion() const {
         return jobs_.empty() ? 1.f : float(next_) / float(jobs_.size());
     }
-}
+} // namespace game

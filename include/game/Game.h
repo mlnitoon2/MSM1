@@ -13,7 +13,10 @@ namespace msm {
         void tick(float dt);
         void pause();
         void resume();
-        float loadingProgress() const { return startup_.completion(); }
+
+        float loadingProgress() const {
+            return startup_.completion();
+        }
 
       private:
         sys::EngineAndroid engine_;

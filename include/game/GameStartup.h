@@ -9,7 +9,11 @@ class GameStartup {
     explicit GameStartup(std::filesystem::path root);
     void tickStartup(sys::res::ResourceManager& resources);
     float completion() const;
-    bool ready() const { return phase_ == Phase::Login; }
+
+    bool ready() const {
+        return phase_ == Phase::Login;
+    }
+
   private:
     enum class Phase { Manifest, Loading, Login };
     std::filesystem::path root_;

@@ -13,14 +13,22 @@ namespace game {
         void prepare(const std::filesystem::path& directory, const std::string& manifest);
         bool load(const Load& callback);
         float completion() const;
-        bool complete() const { return next_ == jobs_.size(); }
-        std::size_t count() const { return jobs_.size(); }
+
+        bool complete() const {
+            return next_ == jobs_.size();
+        }
+
+        std::size_t count() const {
+            return jobs_.size();
+        }
+
       private:
         struct Job {
             std::size_t group;
             ResourceManifest::Entry entry;
         };
+
         std::vector<Job> jobs_;
         std::size_t next_ = 0;
     };
-}
+} // namespace game

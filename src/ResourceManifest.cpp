@@ -7,6 +7,7 @@ namespace {
     class Reader {
       public:
         explicit Reader(const std::vector<std::uint8_t>& bytes) : bytes_(bytes) {}
+
         std::uint32_t word() {
             require(4);
             std::uint32_t n = 0;
@@ -14,6 +15,7 @@ namespace {
                 n |= std::uint32_t(bytes_[pos_++]) << (i * 8);
             return n;
         }
+
         std::string name() {
             const auto n = word();
             if (!n || n > 4096)
@@ -29,22 +31,27 @@ namespace {
             align();
             return result;
         }
+
         void align() {
             const auto padding = (4 - pos_ % 4) % 4;
             require(padding);
             pos_ += padding;
         }
-        std::size_t remaining() const { return bytes_.size() - pos_; }
+
+        std::size_t remaining() const {
+            return bytes_.size() - pos_;
+        }
 
       private:
         void require(std::size_t count) {
             if (count > remaining())
                 throw std::runtime_error("Truncated resource manifest");
         }
+
         const std::vector<std::uint8_t>& bytes_;
         std::size_t pos_ = 0;
     };
-}
+} // namespace
 
 ResourceManifest ResourceManifest::parse(const std::vector<std::uint8_t>& bytes) {
     Reader reader(bytes);
@@ -71,7 +78,7 @@ ResourceManifest ResourceManifest::read(const std::filesystem::path& path) {
     if (!in)
         throw std::runtime_error("Cannot open manifest: " + path.string());
     std::vector<std::uint8_t> data((std::istreambuf_iterator<char>(in)),
-                                  std::istreambuf_iterator<char>());
+                                   std::istreambuf_iterator<char>());
     return parse(data);
 }
 

@@ -122,7 +122,8 @@ public final class MSMActivity extends Activity {
             loadingView = new LoadingView(root);
             try {
                 loadingMusic = new android.media.MediaPlayer();
-                loadingMusic.setDataSource(new File(root, "data/audio/music/loading_music.mp3").getAbsolutePath());
+                loadingMusic.setDataSource(
+                    new File(root, "data/audio/music/loading_music.mp3").getAbsolutePath());
                 loadingMusic.setLooping(true);
                 loadingMusic.prepare();
             } catch (Exception error) {
@@ -149,11 +150,15 @@ public final class MSMActivity extends Activity {
         private final android.graphics.Bitmap background, bar;
         private final android.graphics.Paint paint = new android.graphics.Paint(3);
         float progress;
+
         LoadingView(File root) {
             super(MSMActivity.this);
-            background = BitmapFactory.decodeFile(new File(root, "data/gfx/menu/logging_in.png").getAbsolutePath());
-            bar = BitmapFactory.decodeFile(new File(root, "data/gfx/menu/loading_bar_full.png").getAbsolutePath());
+            background = BitmapFactory.decodeFile(
+                new File(root, "data/gfx/menu/logging_in.png").getAbsolutePath());
+            bar = BitmapFactory.decodeFile(
+                new File(root, "data/gfx/menu/loading_bar_full.png").getAbsolutePath());
         }
+
         @Override
         protected void onDraw(android.graphics.Canvas canvas) {
             canvas.drawColor(Color.BLACK);
@@ -171,12 +176,14 @@ public final class MSMActivity extends Activity {
                 canvas.restoreToCount(saved);
             }
         }
-        private void draw(android.graphics.Canvas canvas, android.graphics.Bitmap image,
-                          float x, float y, float scale) {
+
+        private void draw(android.graphics.Canvas canvas, android.graphics.Bitmap image, float x,
+            float y, float scale) {
             if (image == null)
                 return;
             float w = image.getWidth() * scale, h = image.getHeight() * scale;
-            canvas.drawBitmap(image, null, new android.graphics.RectF(x-w/2, y-h/2, x+w/2, y+h/2), paint);
+            canvas.drawBitmap(image, null,
+                new android.graphics.RectF(x - w / 2, y - h / 2, x + w / 2, y + h / 2), paint);
         }
     }
 

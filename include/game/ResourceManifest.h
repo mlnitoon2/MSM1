@@ -11,6 +11,7 @@ class ResourceManifest {
         std::string name;
         std::uint32_t flags;
     };
+
     using Group = std::vector<Entry>;
     // Native read contains six vectors. Group labels remain provisional.
     std::array<Group, 6> groups;
