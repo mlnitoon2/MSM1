@@ -4,7 +4,7 @@ Native source reconstruction of the early iOS version of My Singing Monsters usi
 
 ## Status
 
-The native startup path decodes the original resource manifests, preloads the six game textures and decodes early fixed-frame AE animation resources and their sprite-sheet dependencies. Android presents the loading artwork, progress mask and original loading music. It does not yet implement the full original login, loading sequence, islands, monster behavior, MIDI playback or multiplayer.
+The native startup path decodes the original resource manifests, preloads the six game textures and decodes Rev 1 AE animation resources and their sprite-sheet dependencies. Android presents the loading artwork, progress mask and original loading music. It does not yet implement the full original login, loading sequence, islands, monster behavior, MIDI playback or multiplayer.
 
 ## Build
 

@@ -21,7 +21,7 @@ if(MSM_USE_HYDRA)
         set(HYDRA_JAVA_AUDIO OFF CACHE BOOL "" FORCE)
     endif()
     add_subdirectory("${HYDRA_LEGACY_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/HydraLegacy" EXCLUDE_FROM_ALL)
-    target_sources(msm_game PRIVATE src/Game.cpp src/GameStartup.cpp src/ResourceLoaders.cpp)
+    target_sources(msm_game PRIVATE src/Game.cpp src/GameStartup.cpp src/ResourceLoaders.cpp src/IslandAnimation.cpp)
     target_link_libraries(msm_game PUBLIC hydra)
 endif()
 

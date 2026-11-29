@@ -34,7 +34,7 @@ namespace game {
         if (path.parent_path().empty())
             path = "xml_bin" / path;
         return resources.acquire<sys::res::ResourceAEAnim>(path.generic_string(), [&] {
-            return sys::res::ResourceAEAnim::Create(root / path, sys::res::AEFormat::MSM2012);
+            return sys::res::ResourceAEAnim::Create(root / path, sys::res::AEFormat::Rev1);
         });
     }
 } // namespace game

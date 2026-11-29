@@ -1,5 +1,7 @@
 # Pass 5 — AE decoding and resource loaders
 
+**Superseded:** Pass 6 confirms that the provisional format is the rev drive's Rev 1. See [PASS6.md](PASS6.md) for the corrected frame layout and validation.
+
 HydraLegacy MSM2012 format added from ARMv7 reader functions:
 AEAnim::read 0x228398, xml_AEComp::read 0x2282b4,
 xml_AEObj::read 0x2281b4, xml_AEFrame::read 0x228140.
