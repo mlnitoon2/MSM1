@@ -34,11 +34,18 @@ public final class LocalAuthServer implements AutoCloseable {
         worker.start();
     }
 
-    private static String random() { return UUID.randomUUID().toString().replace("-", ""); }
-    private static boolean safe(String s) { return s != null && s.matches("[A-Za-z0-9_-]{1,128}"); }
+    private static String random() {
+        return UUID.randomUUID().toString().replace("-", "");
+    }
+
+    private static boolean safe(String s) {
+        return s != null && s.matches("[A-Za-z0-9_-]{1,128}");
+    }
+
     private static boolean equal(String a, String b) {
-        return a != null && b != null && MessageDigest.isEqual(
-            a.getBytes(StandardCharsets.UTF_8), b.getBytes(StandardCharsets.UTF_8));
+        return a != null && b != null
+            && MessageDigest.isEqual(
+                a.getBytes(StandardCharsets.UTF_8), b.getBytes(StandardCharsets.UTF_8));
     }
 
     private static String line(InputStream in) throws IOException {
@@ -48,7 +55,8 @@ public final class LocalAuthServer implements AutoCloseable {
             if (c < 0)
                 throw new EOFException("Incomplete HTTP line");
             if (c == '\n')
-                return new String(out.toByteArray(), StandardCharsets.US_ASCII).replaceFirst("\\r$", "");
+                return new String(out.toByteArray(), StandardCharsets.US_ASCII)
+                    .replaceFirst("\\r$", "");
             out.write(c);
         }
         throw new IOException("HTTP line too long");
@@ -87,8 +95,8 @@ public final class LocalAuthServer implements AutoCloseable {
     }
 
     private String authenticate(Map<String, String> q) throws IOException {
-        if (!"anon".equals(q.get("t")) || !safe(q.get("oudid")) ||
-            !"1.0.2".equals(q.get("client_version")))
+        if (!"anon".equals(q.get("t")) || !safe(q.get("oudid"))
+            || !"1.0.2".equals(q.get("client_version")))
             return error("Unsupported local auth request");
         boolean create = "1".equals(q.get("canon"));
         if (create) {
@@ -106,17 +114,16 @@ public final class LocalAuthServer implements AutoCloseable {
             }
             if (!equal(account.getProperty("oudid"), q.get("oudid")))
                 return error("Local account belongs to another installation");
-        } else if (account.isEmpty() ||
-                   !equal(account.getProperty("oudid"), q.get("oudid")) ||
-                   !equal(account.getProperty("username"), q.get("u")) ||
-                   !equal(account.getProperty("password"), q.get("p"))) {
+        } else if (account.isEmpty() || !equal(account.getProperty("oudid"), q.get("oudid"))
+            || !equal(account.getProperty("username"), q.get("u"))
+            || !equal(account.getProperty("password"), q.get("p"))) {
             return error("Login Failed");
         }
-        return "{\"ok\":true,\"error\":0,\"message\":\"\",\"bbbId\":\"" +
-            account.getProperty("bbbId") + "\",\"sessId\":\"" + random() +
-            "\",\"cmd\":\"" + (create ? "canon" : "") + "\",\"username\":\"" +
-            account.getProperty("username") + "\",\"password\":\"" +
-            account.getProperty("password") + "\",\"friends\":[],\"serverIp\":\"127.0.0.1\"}";
+        return "{\"ok\":true,\"error\":0,\"message\":\"\",\"bbbId\":\""
+            + account.getProperty("bbbId") + "\",\"sessId\":\"" + random() + "\",\"cmd\":\""
+            + (create ? "canon" : "") + "\",\"username\":\"" + account.getProperty("username")
+            + "\",\"password\":\"" + account.getProperty("password")
+            + "\",\"friends\":[],\"serverIp\":\"127.0.0.1\"}";
     }
 
     private void serve() {
@@ -132,9 +139,13 @@ public final class LocalAuthServer implements AutoCloseable {
                 boolean complete = false;
                 for (int i = 0; i < 32; i++) {
                     String header = line(in);
-                    if (header.isEmpty()) { complete = true; break; }
+                    if (header.isEmpty()) {
+                        complete = true;
+                        break;
+                    }
                     int colon = header.indexOf(':');
-                    if (colon > 0 && header.substring(0, colon).equalsIgnoreCase("X-MSM1-Local-Key"))
+                    if (colon > 0
+                        && header.substring(0, colon).equalsIgnoreCase("X-MSM1-Local-Key"))
                         token = header.substring(colon + 1).trim();
                 }
                 if (!complete)
@@ -157,9 +168,9 @@ public final class LocalAuthServer implements AutoCloseable {
                 }
                 byte[] data = body.getBytes(StandardCharsets.UTF_8);
                 OutputStream out = socket.getOutputStream();
-                out.write(("HTTP/1.1 " + status + "\r\nContent-Type: application/json\r\n" +
-                    "Content-Length: " + data.length + "\r\nConnection: close\r\n\r\n")
-                    .getBytes(StandardCharsets.US_ASCII));
+                out.write(("HTTP/1.1 " + status + "\r\nContent-Type: application/json\r\n"
+                    + "Content-Length: " + data.length + "\r\nConnection: close\r\n\r\n")
+                              .getBytes(StandardCharsets.US_ASCII));
                 out.write(data);
                 out.flush();
             } catch (IOException ignored) {
@@ -177,16 +188,17 @@ public final class LocalAuthServer implements AutoCloseable {
             socket.connect(new InetSocketAddress("127.0.0.1", listener.getLocalPort()), 3000);
             socket.setSoTimeout(5000);
             OutputStream out = socket.getOutputStream();
-            out.write(("GET /auth.php?" + parameters + " HTTP/1.1\r\nHost: 127.0.0.1\r\n" +
-                "X-MSM1-Local-Key: " + capability + "\r\nConnection: close\r\n\r\n")
-                .getBytes(StandardCharsets.US_ASCII));
+            out.write(("GET /auth.php?" + parameters + " HTTP/1.1\r\nHost: 127.0.0.1\r\n"
+                + "X-MSM1-Local-Key: " + capability + "\r\nConnection: close\r\n\r\n")
+                          .getBytes(StandardCharsets.US_ASCII));
             out.flush();
             InputStream in = new BufferedInputStream(socket.getInputStream());
             String status = line(in);
             int length = -1;
             for (int i = 0; i < 32; i++) {
                 String header = line(in);
-                if (header.isEmpty()) break;
+                if (header.isEmpty())
+                    break;
                 if (header.toLowerCase(Locale.ROOT).startsWith("content-length:"))
                     length = Integer.parseInt(header.substring(15).trim());
             }
@@ -201,9 +213,15 @@ public final class LocalAuthServer implements AutoCloseable {
     @Override
     public void close() {
         closed = true;
-        try { listener.close(); } catch (IOException ignored) {}
+        try {
+            listener.close();
+        } catch (IOException ignored) {
+        }
         Socket socket = active;
         if (socket != null)
-            try { socket.close(); } catch (IOException ignored) {}
+            try {
+                socket.close();
+            } catch (IOException ignored) {
+            }
     }
 }

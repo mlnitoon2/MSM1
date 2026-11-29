@@ -87,8 +87,8 @@ extern "C" JNIEXPORT void JNICALL Java_com_bigbluebubble_msm1_MSMActivity_native
     }
 }
 
-extern "C" JNIEXPORT void JNICALL Java_com_bigbluebubble_msm1_MSMActivity_nativeRenderIsland(
-    JNIEnv* env, jclass, jintArray target) {
+extern "C" JNIEXPORT void JNICALL
+Java_com_bigbluebubble_msm1_MSMActivity_nativeRenderIsland(JNIEnv* env, jclass, jintArray target) {
     try {
         if (!runtime || !target)
             throw std::runtime_error("Missing island render target");

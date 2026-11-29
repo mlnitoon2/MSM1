@@ -5,13 +5,17 @@ import java.util.regex.*;
 
 public class LocalAuthTest {
     static void check(boolean ok) {
-        if (!ok) throw new AssertionError("Local auth regression");
+        if (!ok)
+            throw new AssertionError("Local auth regression");
     }
+
     static String field(String json, String name) {
         Matcher m = Pattern.compile("\"" + name + "\":\"([^\"]*)\"").matcher(json);
-        if (!m.find()) throw new AssertionError("Missing " + name);
+        if (!m.find())
+            throw new AssertionError("Missing " + name);
         return m.group(1);
     }
+
     public static void main(String[] args) throws Exception {
         File directory = Files.createTempDirectory("msm-auth-test").toFile();
         String common = "&t=anon&g=msm&lang=en&client_version=1.0.2&oudid=fixture";
@@ -24,8 +28,10 @@ public class LocalAuthTest {
             session = field(first, "sessId");
             check(field(server.request("canon=1" + common), "username").equals(user));
             check(server.request("u=" + user + "&p=wrong" + common).contains("\"ok\":false"));
-            check(server.request("canon=1" + common.replace("fixture", "other")).contains("\"ok\":false"));
-            check(server.request("canon=1" + common.replace("t=anon", "t=fb")).contains("\"ok\":false"));
+            check(server.request("canon=1" + common.replace("fixture", "other"))
+                      .contains("\"ok\":false"));
+            check(server.request("canon=1" + common.replace("t=anon", "t=fb"))
+                      .contains("\"ok\":false"));
         }
         try (LocalAuthServer server = new LocalAuthServer(directory)) {
             String second = server.request("u=" + user + "&p=" + pass + common);

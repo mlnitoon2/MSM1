@@ -16,7 +16,10 @@ namespace msm {
         void resume();
         void authComplete(const std::string& bbbId, const std::string& session);
         const sys::gfx::Image& renderIsland();
-        bool authenticated() const { return bool(island_); }
+
+        bool authenticated() const {
+            return bool(island_);
+        }
 
         float loadingProgress() const {
             return startup_.completion();

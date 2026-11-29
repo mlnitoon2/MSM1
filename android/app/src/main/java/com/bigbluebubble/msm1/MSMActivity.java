@@ -164,7 +164,8 @@ public final class MSMActivity extends Activity {
     private void beginAuth() {
         authStarted = true;
         final LocalAuthServer server = authServer;
-        final android.content.SharedPreferences prefs = getSharedPreferences("local-login", MODE_PRIVATE);
+        final android.content.SharedPreferences prefs =
+            getSharedPreferences("local-login", MODE_PRIVATE);
         String storedDevice = prefs.getString("oudid", "");
         if (storedDevice.isEmpty()) {
             storedDevice = java.util.UUID.randomUUID().toString().replace("-", "");
@@ -181,14 +182,17 @@ public final class MSMActivity extends Activity {
                 String common = "&t=anon&g=msm&lang=en&client_version=1.0.2&oudid=" + device;
                 String request = user.isEmpty() || pass.isEmpty()
                     ? "canon=1" + common
-                    : "u=" + java.net.URLEncoder.encode(user, "UTF-8") +
-                        "&p=" + java.net.URLEncoder.encode(pass, "UTF-8") + common;
+                    : "u=" + java.net.URLEncoder.encode(user, "UTF-8")
+                        + "&p=" + java.net.URLEncoder.encode(pass, "UTF-8") + common;
                 org.json.JSONObject reply = new org.json.JSONObject(server.request(request));
                 if (!reply.optBoolean("ok"))
-                    throw new IllegalStateException(reply.optString("message", "Local login failed"));
+                    throw new IllegalStateException(
+                        reply.optString("message", "Local login failed"));
                 String id = reply.getString("bbbId"), session = reply.getString("sessId");
-                if (!prefs.edit().putString("username", reply.getString("username"))
-                    .putString("password", reply.getString("password")).commit())
+                if (!prefs.edit()
+                         .putString("username", reply.getString("username"))
+                         .putString("password", reply.getString("password"))
+                         .commit())
                     throw new IllegalStateException("Cannot save local login");
                 runOnUiThread(() -> {
                     if (!started || isFinishing() || isDestroyed())
@@ -219,14 +223,18 @@ public final class MSMActivity extends Activity {
         final android.graphics.Bitmap image = android.graphics.Bitmap.createBitmap(
             640, 320, android.graphics.Bitmap.Config.ARGB_8888);
         final android.graphics.Paint paint = new android.graphics.Paint(3);
-        IslandView() { super(MSMActivity.this); }
+
+        IslandView() {
+            super(MSMActivity.this);
+        }
+
         @Override
         protected void onDraw(android.graphics.Canvas canvas) {
             canvas.drawColor(0xff8bc8e0);
             float scale = Math.min(getWidth() / 640f, getHeight() / 320f);
             float w = 640 * scale, h = 320 * scale;
             float x = (getWidth() - w) / 2, y = (getHeight() - h) / 2;
-            canvas.drawBitmap(image, null, new android.graphics.RectF(x, y, x+w, y+h), paint);
+            canvas.drawBitmap(image, null, new android.graphics.RectF(x, y, x + w, y + h), paint);
         }
     }
 
