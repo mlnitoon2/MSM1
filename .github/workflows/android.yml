@@ -70,6 +70,14 @@ jobs:
             echo "::error::HYDRA_TOKEN must have Contents: Read on HydraLegacy."
             exit 1
           fi
+          status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+            -H "Authorization: Bearer $HYDRA_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/mlnitoon2/HydraLegacy/contents/CMakeLists.txt)"
+          if [[ "$status" != 200 ]]; then
+            echo "::error::HYDRA_TOKEN cannot read private HydraLegacy (HTTP $status). Grant Contents: Read for mlnitoon2/HydraLegacy, not just MSM1."
+            exit 1
+          fi
       - uses: actions/checkout@v4
         with:
           repository: mlnitoon2/HydraLegacy
@@ -106,9 +114,39 @@ jobs:
         run: |
           python3 tools/build_android.py
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose out/MSM1.apk
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging out/MSM1.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging out/MSM1.apk | tee out/manifest.txt
+          grep -F "native-code: 'arm64-v8a'" out/manifest.txt
+          grep -F "package: name='org.msm1.reconstruction' versionCode='${GITHUB_RUN_NUMBER}'" out/manifest.txt
       - uses: actions/upload-artifact@v4
         with:
           name: MSM1-APK
           path: MSM1/out/MSM1.apk
           if-no-files-found: error
+      - name: Publish MSM1.apk to repository
+        if: github.ref == 'refs/heads/main'
+        working-directory: MSM1
+        env:
+          BUILD_SHA: ${{ needs.format.outputs.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          if [[ "$(git rev-parse origin/main)" != "$BUILD_SHA" || "$(git rev-parse HEAD)" != "$BUILD_SHA" ]]; then
+            echo "::notice::A newer source commit exists; skipping stale APK publication."
+            exit 0
+          fi
+          test -s out/MSM1.apk
+          if [[ "$(wc -c < out/MSM1.apk)" -ge 104857600 ]]; then
+            echo "::error::APK exceeds GitHub's 100 MiB file limit. The Actions artifact is still available."
+            exit 1
+          fi
+          cp out/MSM1.apk MSM1.apk
+          git add -- MSM1.apk
+          if git diff --cached --quiet; then
+            echo "APK already up to date."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Build: publish MSM1.apk (ARM64) [skip ci]'
+          git push origin HEAD:main

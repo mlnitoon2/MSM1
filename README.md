@@ -8,7 +8,7 @@ The initial Android project boots a native Hydra startup harness, validates the 
 
 ## Build
 
-The Android GitHub Actions workflow builds an ARM64 APK using NDK r28 and uploads it as the **MSM1-APK** artifact. See [Actions](../../actions) and [build instructions](docs/BUILDING.md).
+The Android GitHub Actions workflow builds an ARM64 APK using NDK r28 and uploads it as the **MSM1-APK** artifact. Successful main-branch builds automatically commit the verified APK to the repository root as [MSM1.apk](MSM1.apk). See [Actions](../../actions) and [build instructions](docs/BUILDING.md).
 
 For local builds, place HydraLegacy next to MSM1, install Android SDK 35, NDK 28.2.13676358, CMake 3.22.1, JDK 17 and Gradle 8.9, then run:
 

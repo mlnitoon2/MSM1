@@ -20,7 +20,7 @@ python tools/build_android.py --hydra ../HydraLegacy
 
 On Windows use PowerShell with Python, Gradle and sdkmanager on PATH. The build script uses the SDK's Windows CMake and Ninja executables automatically.
 
-GitHub Actions checks out HydraLegacy with the repository's HYDRA_TOKEN secret, using read-only access and a pinned engine commit. Formatting is committed before the host and APK jobs. The result is a debug-signed artifact; clean runner debug keys are not guaranteed to be update-compatible between builds. Permanent signing is not configured yet.
+GitHub Actions checks out HydraLegacy with the repository's HYDRA_TOKEN secret, using read-only access and a pinned engine commit. Formatting is committed before the host and APK jobs. Successful main-branch builds upload the verified ARM64 APK as an Actions artifact and commit it as `MSM1.apk` in the repository root. APK-only commits do not trigger another build, and publication refuses stale source revisions. The result is debug-signed; clean runner debug keys are not guaranteed to be update-compatible between builds. Permanent signing is not configured yet. If checkout fails with HTTP 403 or 404, update HYDRA_TOKEN to grant Contents: Read on the private HydraLegacy repository (not just MSM1).
 
 ## Host tests
 
